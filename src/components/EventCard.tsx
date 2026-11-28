@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Calendar, MapPin } from "lucide-react";
 import { EventCover } from "@/components/EventCover";
+import { buttonClass } from "@/components/ui";
 import type { ChainEvent } from "@/types";
 import { formatAvax, formatDate, formatTime } from "@/utils/format";
 
@@ -32,9 +33,9 @@ export function EventCard({
   action?: string;
 }) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-card">
-      <div className="relative h-44">
-        <EventCover src={image} category={category} name={name} className="h-44" />
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-accent/30">
+      <div className="relative h-44 overflow-hidden">
+        <EventCover src={image} category={category} name={name} className="h-44 transition duration-300 group-hover:scale-[1.03]" />
         <div className="absolute left-3 top-3 flex gap-2">
           <span className="rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">{category}</span>
           {badge ? <span className="rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-black">{badge}</span> : null}
@@ -42,13 +43,13 @@ export function EventCard({
       </div>
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-display text-xl font-bold leading-tight">{name}</h3>
-        <p className="mt-1 text-sm text-muted">{organizer}</p>
+        <p className="mt-1 truncate text-sm text-muted">{organizer}</p>
         <div className="mt-4 space-y-1.5 text-sm text-muted">
-          <p className="flex items-center gap-2">
-            <Calendar className="h-4 w-4" /> {date} · {time}
+          <p className="flex items-start gap-2">
+            <Calendar className="mt-0.5 h-4 w-4 shrink-0" /> <span className="min-w-0">{date} · {time}</span>
           </p>
-          <p className="flex items-center gap-2">
-            <MapPin className="h-4 w-4" /> {location}
+          <p className="flex items-start gap-2">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> <span className="min-w-0">{location}</span>
           </p>
         </div>
         <div className="mt-4 flex items-end justify-between">
@@ -57,10 +58,7 @@ export function EventCard({
             <p className="text-xs text-muted">{remaining} tickets remaining</p>
           </div>
         </div>
-        <Link
-          to={href}
-          className="mt-5 inline-flex items-center justify-center rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-white"
-        >
+        <Link to={href} className={buttonClass("primary", "mt-5 w-full")}>
           {action}
         </Link>
       </div>

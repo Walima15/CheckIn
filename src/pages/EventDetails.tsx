@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { addresses, addressUrl, contractsConfigured } from "@/config/network";
 import { EventCover } from "@/components/EventCover";
 import { TxBanner } from "@/components/TxBanner";
-import { Button, PageTitle, Panel } from "@/components/ui";
+import { CheckoutPanel } from "@/components/CheckoutPanel";
+import { PageTitle, Panel } from "@/components/ui";
 import { useChainTick } from "@/hooks/useChainTick";
 import { useTx } from "@/hooks/TxContext";
 import { useWallet } from "@/hooks/WalletContext";
@@ -113,25 +114,39 @@ export default function EventDetails() {
             <p className="mt-6 text-sm font-semibold">Powered by Avalanche C-Chain</p>
             {event.demo ? <p className="mt-2 text-sm text-warn">This is a demo event published on testnet.</p> : null}
           </div>
-          <Panel>
-            <p className="text-sm text-muted">Ticket price</p>
-            <p className="font-display text-4xl font-bold">{formatAvax(event.priceWei)} AVAX</p>
-            <p className="mt-2 text-sm">{remaining.toString()} of {event.maxSupply.toString()} available</p>
-            <p className="mt-4 break-all text-xs text-muted">Contract {addresses.tickets || "not configured"}</p>
-            <a className="mt-2 block text-sm text-accent" href={addressUrl(event.organizer)} target="_blank" rel="noreferrer">
+          <div>
+            <CheckoutPanel
+              draft={{
+                eventKey: `chain:${event.id.toString()}`,
+                eventName: event.name,
+                venue: event.venue,
+                location: event.location,
+                startsAt: Number(event.startTime),
+                priceAvax: formatAvax(event.priceWei),
+                maxSupply: Number(event.maxSupply),
+              }}
+              cryptoEnabled={contractsConfigured && !soldOut}
+              cryptoReason={
+                contractsConfigured
+                  ? soldOut
+                    ? event.active
+                      ? "Ticket sales are closed."
+                      : "The organizer paused sales."
+                    : undefined
+                  : "Deploy the contracts before paying with AVAX. Card and mobile money still issue a ticket."
+              }
+              onCrypto={buy}
+            />
+            {error ? <p className="mt-3 text-sm text-accent">{error}</p> : null}
+            <a className="mt-3 block text-sm text-accent" href={addressUrl(event.organizer)} target="_blank" rel="noreferrer">
               Organizer on explorer
             </a>
-            <p className="mt-4 text-xs text-muted">Avalanche Testnet · Testnet AVAX only — No real funds are required.</p>
-            {error ? <p className="mt-3 text-sm text-accent">{error}</p> : null}
-            <Button className="mt-5 w-full" disabled={soldOut} onClick={buy}>
-              {soldOut ? (event.active ? "Sold out" : "Sales paused") : "Buy Ticket"}
-            </Button>
             {wallet.address?.toLowerCase() === event.organizer.toLowerCase() ? (
               <Link className="mt-3 block text-center text-sm font-semibold" to={`/events/${event.id.toString()}/edit`}>
                 Edit event
               </Link>
             ) : null}
-          </Panel>
+          </div>
         </div>
       </div>
     </div>

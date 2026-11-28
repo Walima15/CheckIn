@@ -2,18 +2,22 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { nftUrl } from "@/config/network";
 import { TxBanner } from "@/components/TxBanner";
-import { Button, EmptyState, PageTitle, Panel, StatusPill } from "@/components/ui";
+import { Button, EmptyState, PageHeader, PageTitle, Panel, StatusPill } from "@/components/ui";
+import { useAuth } from "@/hooks/AuthContext";
 import { useChainTick } from "@/hooks/useChainTick";
 import { useWallet } from "@/hooks/WalletContext";
 import { loadOwnedTickets } from "@/services/contracts";
+import { loadMyPasses, type PassTicket } from "@/services/payments";
 import { parseTxError } from "@/services/errors";
 import type { TicketRecord } from "@/types";
 import { formatDate, formatTicketCode, shortAddress, ticketStatus } from "@/utils/format";
 
 export default function MyTickets() {
   const wallet = useWallet();
+  const auth = useAuth();
   const tick = useChainTick();
   const [tickets, setTickets] = useState<TicketRecord[]>([]);
+  const [passes, setPasses] = useState<PassTicket[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -36,24 +40,52 @@ export default function MyTickets() {
     };
   }, [wallet.address, tick]);
 
+  useEffect(() => {
+    if (!auth.account) {
+      setPasses([]);
+      return;
+    }
+    loadMyPasses().then(setPasses).catch(() => setPasses([]));
+  }, [auth.account]);
+
   return (
     <div>
       <PageTitle title="My Tickets" />
       <TxBanner />
-      <h1 className="font-display text-4xl font-bold">My Tickets</h1>
-      <p className="mt-2 text-muted">Tickets owned by your connected wallet on Avalanche Testnet.</p>
-      {!wallet.address ? (
+      <PageHeader title="My Tickets">AVAX tickets stay with your wallet. Card and mobile-money tickets stay with your CheckIn account.</PageHeader>
+      {passes.length > 0 ? (
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {passes.map((pass) => (
+            <Panel key={pass.code}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-muted">{pass.code}</p>
+                  <h2 className="mt-1 font-display text-2xl font-bold">{pass.eventName}</h2>
+                </div>
+                <StatusPill status={pass.status === "checked-in" ? "CHECKED IN" : "VALID"} />
+              </div>
+              <dl className="mt-4 grid gap-2 text-sm">
+                <Row label="Paid with" value={pass.methodLabel} />
+                <Row label="Amount" value={`$${pass.amountUsd} USD`} />
+                <Row label="Venue" value={pass.venue || "—"} />
+              </dl>
+              <Link className="mt-5 inline-block text-sm font-semibold" to={`/passes/${pass.code}`}>Open ticket</Link>
+            </Panel>
+          ))}
+        </div>
+      ) : null}
+      {!wallet.address && passes.length === 0 ? (
         <div className="mt-6">
           <EmptyState
-            title="Connect Core Wallet"
-            body="Your tickets are read from the blockchain after you connect."
+            title="No tickets yet"
+            body="Connect Core Wallet for AVAX tickets, or log in to see tickets bought with a card or mobile money."
             action={<Button onClick={() => wallet.connect().catch((err) => setError(err.message))}>Connect Wallet</Button>}
           />
         </div>
       ) : null}
       {error ? <p className="mt-4 text-sm text-accent">{error}</p> : null}
       {loading ? <p className="mt-4 text-sm text-muted">Loading tickets…</p> : null}
-      {wallet.address && !loading && tickets.length === 0 ? (
+      {wallet.address && !loading && tickets.length === 0 && passes.length === 0 ? (
         <div className="mt-6">
           <EmptyState title="No tickets yet" body="Buy a ticket from the events marketplace. It will show up here after the transaction confirms." action={<Link to="/events" className="font-semibold text-accent">Explore Events</Link>} />
         </div>

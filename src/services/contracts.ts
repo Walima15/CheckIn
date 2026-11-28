@@ -301,13 +301,17 @@ export function ticketQrValue(ticketId: bigint) {
   });
 }
 
-export function parseTicketQr(raw: string) {
+export function parseTicketQr(raw: string): { ticketId?: bigint; passCode?: string; error?: string } {
   const trimmed = raw.trim();
   if (!trimmed) return { error: "Enter a ticket ID or scan a QR code." };
+  if (/^CI-[A-Z2-9]{8}$/i.test(trimmed)) return { passCode: trimmed.toUpperCase() };
 
   if (trimmed.startsWith("{")) {
     try {
-      const data = JSON.parse(trimmed) as { chainId?: number; tickets?: string; ticketId?: string };
+      const data = JSON.parse(trimmed) as { kind?: string; code?: string; chainId?: number; tickets?: string; ticketId?: string };
+      if (data.kind === "pass" && data.code && /^CI-[A-Z2-9]{8}$/i.test(data.code)) {
+        return { passCode: data.code.toUpperCase() };
+      }
       if (data.chainId !== 43113) return { error: "This QR code is not for Avalanche Testnet." };
       if (!data.tickets || data.tickets.toLowerCase() !== addresses.tickets.toLowerCase()) {
         return { error: "This QR code belongs to a different ticket contract." };

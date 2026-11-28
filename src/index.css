@@ -3,28 +3,30 @@
 @tailwind utilities;
 
 :root {
-  --bg: #f6f3ee;
+  --bg: #f3f0e8;
   --surface: #fffcf8;
-  --surface-2: #f1ebe4;
-  --text: #1c1422;
-  --muted: #655d6c;
-  --line: rgba(28, 20, 34, 0.1);
-  --accent: #e84142;
-  --good: #0c8f62;
-  --warn: #a16207;
+  --surface-2: #efeae2;
+  --text: #1a1422;
+  --muted: #675f70;
+  --line: rgba(26, 20, 34, 0.12);
+  --accent: #d61f3c;
+  --good: #0e7a52;
+  --warn: #946200;
+  --danger: #c4232b;
   color-scheme: light;
 }
 
 .dark {
-  --bg: #09090d;
-  --surface: #14141c;
-  --surface-2: #1d1d27;
-  --text: #f7f5f8;
-  --muted: #b0a8b8;
+  --bg: #0b0b10;
+  --surface: #15151c;
+  --surface-2: #201f29;
+  --text: #f6f4f8;
+  --muted: #aaa2b3;
   --line: rgba(255, 255, 255, 0.1);
-  --accent: #ff4b4b;
-  --good: #3dd68c;
-  --warn: #f5b942;
+  --accent: #ff5464;
+  --good: #3dce8a;
+  --warn: #f0b429;
+  --danger: #ff737a;
   color-scheme: dark;
 }
 
@@ -38,13 +40,18 @@ body,
   min-height: 100%;
 }
 
+html {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   background:
-    radial-gradient(900px 420px at 10% -10%, rgba(232, 65, 66, 0.16), transparent 55%),
+    radial-gradient(720px 280px at 0% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
     var(--bg);
   color: var(--text);
-  font-family: Outfit, system-ui, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -56,7 +63,7 @@ textarea {
 }
 
 ::selection {
-  background: rgba(232, 65, 66, 0.28);
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 #checkin-reader {
@@ -74,5 +81,5 @@ textarea {
     linear-gradient(to right, color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1px);
   background-size: 56px 56px;
-  mask-image: radial-gradient(circle at center, black, transparent 75%);
+  mask-image: radial-gradient(circle at center, black, transparent 72%);
 }

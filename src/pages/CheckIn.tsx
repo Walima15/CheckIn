@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Html5Qrcode } from "html5-qrcode";
 import { addresses, requireContracts, txUrl } from "@/config/network";
-import { Button, PageTitle, Panel, StatusPill } from "@/components/ui";
+import { Button, PageHeader, PageTitle, Panel, StatusPill } from "@/components/ui";
 import { useTx } from "@/hooks/TxContext";
 import { useWallet } from "@/hooks/WalletContext";
 import { getSignedContracts, loadEvent, loadTicket, parseTicketQr } from "@/services/contracts";
 import { parseTxError } from "@/services/errors";
+import { checkInPass, loadPass, type PassTicket } from "@/services/payments";
 import type { ChainEvent, TicketRecord } from "@/types";
 import { formatTicketCode, shortAddress } from "@/utils/format";
 
@@ -18,6 +19,7 @@ export default function CheckIn() {
   const [cameraError, setCameraError] = useState("");
   const [manual, setManual] = useState("");
   const [ticket, setTicket] = useState<TicketRecord | null>(null);
+  const [pass, setPass] = useState<PassTicket | null>(null);
   const [scopedEvent, setScopedEvent] = useState<ChainEvent | null>(null);
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ hash: string; eventName: string } | null>(null);
@@ -65,7 +67,16 @@ export default function CheckIn() {
     setError("");
     setDone(null);
     setTicket(null);
+    setPass(null);
     const parsed = parseTicketQr(raw);
+    if (parsed.passCode) {
+      try {
+        setPass(await loadPass(parsed.passCode));
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not read that ticket.");
+      }
+      return;
+    }
     if (!parsed.ticketId) {
       setError(parsed.error || "Could not read that ticket.");
       return;
@@ -123,10 +134,9 @@ export default function CheckIn() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageTitle title="Check In" />
-      <h1 className="font-display text-4xl font-bold">Check In</h1>
-      <p className="mt-2 text-muted">
+      <PageHeader title="Check In">
         {scopedEvent ? `Checking in for ${scopedEvent.name}.` : "Scan an attendee QR code or enter a ticket ID."}
-      </p>
+      </PageHeader>
       <Panel className="mt-6">
         {cameraOn ? <div id="checkin-reader" className="overflow-hidden rounded-2xl bg-black" /> : null}
         {cameraError ? <p className="mb-3 text-sm text-accent">{cameraError}</p> : null}
@@ -143,10 +153,10 @@ export default function CheckIn() {
           }}
         >
           <input
-            className="w-full rounded-xl border border-line bg-bg px-3 py-2.5"
+            className="w-full min-w-0 rounded-xl border border-line bg-bg px-3.5 py-2.5 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
             value={manual}
             onChange={(event) => setManual(event.target.value)}
-            placeholder="CHK-000123 or raw ticket ID"
+            placeholder="CHK-000123, CI- code, or scan a QR"
           />
           <Button type="submit" variant="secondary">Verify ticket</Button>
         </form>
@@ -154,6 +164,36 @@ export default function CheckIn() {
       </Panel>
 
       {error ? <p className="mt-4 text-sm text-accent">{error}</p> : null}
+
+      {pass ? (
+        <Panel className="mt-4">
+          <dl className="grid gap-3 text-sm">
+            <Line label="Ticket" value={pass.code} />
+            <Line label="Event" value={pass.eventName} />
+            <Line label="Holder" value={pass.holderName} />
+            <Line label="Paid with" value={pass.methodLabel} />
+            <div className="flex items-center justify-between">
+              <dt className="text-muted">Status</dt>
+              <StatusPill status={pass.status === "checked-in" ? "CHECKED IN" : "VALID"} />
+            </div>
+          </dl>
+          <p className="mt-3 text-xs text-muted">Card or mobile-money ticket. This check-in is stored with the ticket and is not an Avalanche transaction.</p>
+          {pass.status === "paid" ? (
+            <Button
+              className="mt-5 w-full"
+              onClick={() => {
+                checkInPass(pass.code)
+                  .then(setPass)
+                  .catch((err) => setError(err instanceof Error ? err.message : "Could not check in."));
+              }}
+            >
+              CHECK IN ATTENDEE
+            </Button>
+          ) : (
+            <p className="mt-4 font-semibold">ATTENDEE CHECKED IN</p>
+          )}
+        </Panel>
+      ) : null}
 
       {ticket ? (
         <Panel className="mt-4">

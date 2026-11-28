@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { txUrl } from "@/config/network";
-import { Button, EmptyState, PageTitle, Panel } from "@/components/ui";
+import { Button, EmptyState, PageHeader, PageTitle, Panel } from "@/components/ui";
 import { useChainTick } from "@/hooks/useChainTick";
 import { useWallet } from "@/hooks/WalletContext";
 import { findProofTx, loadRewardSummary } from "@/services/contracts";
@@ -59,8 +59,7 @@ export default function Rewards() {
   return (
     <div>
       <PageTitle title="My Rewards" />
-      <h1 className="font-display text-4xl font-bold">My Rewards</h1>
-      <p className="mt-2 max-w-2xl text-muted">Testnet points for showing up. These are not a cash token and cannot be withdrawn as money.</p>
+      <PageHeader title="My Rewards">Testnet points for showing up. These are not a cash token and cannot be withdrawn as money.</PageHeader>
       {!wallet.address ? (
         <div className="mt-6">
           <EmptyState title="Connect Core Wallet" body="Rewards are read from your wallet's on-chain history." action={<Button onClick={() => wallet.connect().catch((err) => setError(err.message))}>Connect Wallet</Button>} />

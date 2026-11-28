@@ -43,7 +43,7 @@ export function WalletMenu() {
   return (
     <div className="relative" ref={panel}>
       <button
-        className="rounded-full border border-line bg-surface px-3 py-2 text-left text-sm"
+        className="rounded-full border border-line bg-surface px-3 py-2 text-left text-sm transition hover:bg-surface-2"
         onClick={() => setOpen((value) => !value)}
         type="button"
       >
@@ -51,7 +51,7 @@ export function WalletMenu() {
         <span className="block text-xs text-muted">{wallet.isFuji ? "Avalanche Testnet" : "Wrong network"}</span>
       </button>
       {open ? (
-        <div className="absolute right-0 z-30 mt-2 w-72 rounded-2xl border border-line bg-surface p-4 shadow-card">
+        <div className="absolute right-0 z-40 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-4 shadow-pop">
           <p className="text-xs uppercase tracking-wide text-muted">Connected wallet</p>
           <p className="mt-1 font-semibold">{shortAddress(wallet.address)}</p>
           <p className="mt-3 text-xs uppercase tracking-wide text-muted">Network</p>

@@ -2,9 +2,10 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BadgeCheck, Gift, QrCode, ShieldCheck, Ticket } from "lucide-react";
 import { ChainEventCard } from "@/components/EventCard";
 import { EventCard } from "@/components/EventCard";
-import { PageTitle, Panel } from "@/components/ui";
+import { buttonClass, PageTitle, Panel } from "@/components/ui";
 import { demoEvents, demoWindow } from "@/data/demoEvents";
 import { useChainTick } from "@/hooks/useChainTick";
+import { useAuth } from "@/hooks/AuthContext";
 import { useWallet } from "@/hooks/WalletContext";
 import { loadEvents } from "@/services/contracts";
 import { loadProfiles } from "@/services/metadata";
@@ -14,7 +15,7 @@ import { useEffect, useState } from "react";
 
 const steps = [
   { n: "1", title: "Discover", body: "Find an event." },
-  { n: "2", title: "Buy", body: "Purchase a digital ticket using testnet AVAX." },
+  { n: "2", title: "Buy", body: "Pay with AVAX, a card, Apple Pay, Google Pay, PayPal, or mobile money." },
   { n: "3", title: "Check In", body: "Scan your ticket at the event." },
   { n: "4", title: "Earn", body: "Receive Proof of Attendance and rewards." },
   { n: "5", title: "Connect", body: "Stay connected to future experiences." },
@@ -22,6 +23,7 @@ const steps = [
 
 export default function Home() {
   const wallet = useWallet();
+  const auth = useAuth();
   const tick = useChainTick();
   const [events, setEvents] = useState<ChainEvent[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
@@ -40,47 +42,61 @@ export default function Home() {
   return (
     <div>
       <PageTitle title="CheckIn" />
-      <section className="relative overflow-hidden rounded-[2rem] border border-line bg-surface px-6 py-12 sm:px-10 sm:py-16">
+      <section className="relative overflow-hidden rounded-3xl border border-line bg-surface px-6 py-10 shadow-card sm:px-10 sm:py-14">
         <div className="grid-fade pointer-events-none absolute inset-0" />
-        <div className="relative max-w-3xl">
-          <p className="inline-flex rounded-full border border-line bg-bg px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em]">
-            Avalanche Testnet
-          </p>
-          <h1 className="mt-5 font-display text-6xl font-extrabold tracking-tight sm:text-7xl">CheckIn</h1>
-          <p className="mt-3 font-display text-2xl font-semibold sm:text-3xl">Buy. Attend. Earn. Connect.</p>
-          <p className="mt-4 max-w-xl text-lg text-muted">
-            Blockchain-powered event ticketing and attendance verification built on Avalanche.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/events" className="rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white">
-              Explore Events
-            </Link>
-            <Link to="/create" className="rounded-full border border-line bg-bg px-5 py-3 text-sm font-semibold">
-              Create Event
-            </Link>
-            {wallet.address ? (
-              <Link to="/tickets" className="rounded-full border border-line px-5 py-3 text-sm font-semibold">
-                {shortAddress(wallet.address)}
-              </Link>
-            ) : (
-              <button
-                className="rounded-full border border-line px-5 py-3 text-sm font-semibold"
-                type="button"
-                onClick={() => wallet.connect().catch(() => undefined)}
-              >
-                Connect Wallet
-              </button>
-            )}
+        <div className="relative grid items-end gap-8 lg:grid-cols-[1.4fr_0.8fr]">
+          <div className="max-w-2xl">
+            <p className="inline-flex rounded-full border border-line bg-bg px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em]">
+              Avalanche Testnet
+            </p>
+            <h1 className="mt-5 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">CheckIn</h1>
+            <p className="mt-3 font-display text-2xl font-semibold sm:text-3xl">Buy. Attend. Earn. Connect.</p>
+            <p className="mt-4 max-w-xl text-base leading-7 text-muted sm:text-lg">
+              Event tickets and attendance on Avalanche. Pay with testnet AVAX, a card, or mobile money.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/events" className={buttonClass()}>Explore Events</Link>
+              <Link to="/create" className={buttonClass("secondary")}>Create Event</Link>
+            </div>
           </div>
-          <p className="mt-6 text-sm text-muted">
-            Wallet: {wallet.address ? `${shortAddress(wallet.address)} · ${wallet.isFuji ? "Avalanche Testnet" : "switch network"}` : "not connected"}
-          </p>
+          <div className="rounded-2xl border border-line bg-bg/80 p-5 backdrop-blur">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Your session</p>
+            <dl className="mt-4 space-y-3 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <dt className="shrink-0 text-muted">Account</dt>
+                <dd className="min-w-0 truncate text-right font-semibold">{auth.account ? auth.account.name : "Not signed in"}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="shrink-0 text-muted">Wallet</dt>
+                <dd className="min-w-0 truncate text-right font-semibold">{wallet.address ? shortAddress(wallet.address) : "Not connected"}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="shrink-0 text-muted">Network</dt>
+                <dd className="min-w-0 truncate text-right font-semibold">{wallet.address ? (wallet.isFuji ? "Avalanche Testnet" : "Switch network") : "—"}</dd>
+              </div>
+            </dl>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {auth.account ? (
+                <Link to="/tickets" className={buttonClass("secondary", "px-3 py-2")}>My tickets</Link>
+              ) : (
+                <>
+                  <Link to="/signup" className={buttonClass("secondary", "px-3 py-2")}>Sign up</Link>
+                  <Link to="/login" className={buttonClass("ghost", "px-3 py-2")}>Log in</Link>
+                </>
+              )}
+              {wallet.address ? null : (
+                <button className={buttonClass("primary", "px-3 py-2")} type="button" onClick={() => wallet.connect().catch(() => undefined)}>
+                  Connect Wallet
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
       <section id="how" className="mt-16">
         <h2 className="font-display text-3xl font-bold">How It Works</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-5">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {steps.map((step) => (
             <Panel key={step.n}>
               <p className="font-display text-3xl font-extrabold text-accent">{step.n}</p>
@@ -121,9 +137,9 @@ export default function Home() {
                     price={event.priceAvax}
                     remaining={String(event.maxSupply)}
                     category={event.category}
-                    href={`/create?sample=${index}`}
+                    href={`/events/sample/${index}`}
                     badge="Sample"
-                    action="Preview sample"
+                    action="Buy Ticket"
                   />
                 );
               })}
@@ -196,14 +212,14 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mt-16 rounded-[2rem] bg-accent px-6 py-12 text-white sm:px-10">
-        <h2 className="font-display text-4xl font-extrabold">Ready for the next event?</h2>
-        <p className="mt-3 max-w-xl text-white/85">Create an event or buy a ticket with testnet AVAX. Nothing here moves mainnet funds.</p>
+      <section className="mt-16 rounded-3xl bg-accent px-6 py-12 text-white sm:px-10">
+        <h2 className="font-display text-4xl font-extrabold tracking-tight">Ready for the next event?</h2>
+        <p className="mt-3 max-w-xl text-white/85">Create an event or buy a ticket. Nothing here moves mainnet funds.</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/events" className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-black">
+          <Link to="/events" className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-white/90">
             Explore Events
           </Link>
-          <Link to="/create" className="rounded-full border border-white/40 px-5 py-3 text-sm font-semibold">
+          <Link to="/create" className="rounded-full border border-white/40 px-5 py-3 text-sm font-semibold transition hover:bg-white/10">
             Create Event
           </Link>
         </div>
@@ -215,7 +231,7 @@ export default function Home() {
 function Reason({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (
     <Panel>
-      <div className="mb-3 text-accent">{icon}</div>
+      <div className="mb-4 grid h-10 w-10 place-items-center rounded-xl bg-accent/10 text-accent">{icon}</div>
       <h3 className="font-semibold">{title}</h3>
       <p className="mt-2 text-sm text-muted">{body}</p>
     </Panel>

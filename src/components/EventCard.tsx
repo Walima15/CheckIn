@@ -42,14 +42,14 @@ export function EventCard({
         </div>
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-display text-xl font-bold leading-tight">{name}</h3>
+        <h3 className="break-words font-display text-xl font-bold leading-tight">{name}</h3>
         <p className="mt-1 truncate text-sm text-muted">{organizer}</p>
         <div className="mt-4 space-y-1.5 text-sm text-muted">
           <p className="flex items-start gap-2">
-            <Calendar className="mt-0.5 h-4 w-4 shrink-0" /> <span className="min-w-0">{date} · {time}</span>
+            <Calendar className="mt-0.5 h-4 w-4 shrink-0" /> <span className="min-w-0 break-words">{date} · {time}</span>
           </p>
           <p className="flex items-start gap-2">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> <span className="min-w-0">{location}</span>
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> <span className="min-w-0 break-words">{location}</span>
           </p>
         </div>
         <div className="mt-4 flex items-end justify-between">

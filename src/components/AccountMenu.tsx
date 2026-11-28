@@ -22,7 +22,7 @@ export function AccountMenu() {
         <Link to="/login" className="rounded-full px-3 py-2 text-sm font-semibold text-muted transition hover:text-ink">
           Log in
         </Link>
-        <Link to="/signup" className="rounded-full border border-line bg-surface px-3 py-2 text-sm font-semibold transition hover:bg-surface-2">
+        <Link to="/register" className="inline-flex min-h-11 items-center rounded-full border border-line bg-surface px-3 py-2 text-sm font-semibold transition hover:bg-surface-2">
           Sign up
         </Link>
       </div>

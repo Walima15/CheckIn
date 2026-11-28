@@ -1,19 +1,19 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { CalendarDays, Gift, LayoutDashboard, Menu, Moon, QrCode, Sun, Ticket, X } from "lucide-react";
+import { Calendar, Gift, LayoutGrid, Menu, Moon, Sun, Ticket, X } from "lucide-react";
 import { contractsConfigured } from "@/config/network";
 import { useWallet } from "@/hooks/WalletContext";
 import { AccountMenu } from "@/components/AccountMenu";
+import { BrandLogo } from "@/components/BrandLogo";
 import { WalletMenu } from "@/components/WalletMenu";
 import { Button, Notice } from "@/components/ui";
 import { cx } from "@/utils/format";
 
 const links = [
-  { to: "/events", label: "Events", icon: CalendarDays },
+  { to: "/events", label: "Events", icon: Calendar },
   { to: "/tickets", label: "My Tickets", icon: Ticket },
-  { to: "/checkin", label: "Check In", icon: QrCode },
   { to: "/rewards", label: "Rewards", icon: Gift },
-  { to: "/organizer", label: "Organizer", icon: LayoutDashboard },
+  { to: "/organizer", label: "Organizer", icon: LayoutGrid },
 ];
 
 export function Layout() {
@@ -36,7 +36,7 @@ export function Layout() {
 
   return (
     <div className="min-h-screen">
-      <div className="bg-ink px-4 py-2 text-center text-xs font-medium leading-5 tracking-wide text-bg">
+      <div className="bg-accent px-4 py-2.5 text-balance text-center text-sm font-medium leading-snug text-white [padding-top:max(0.625rem,env(safe-area-inset-top))]">
         Avalanche Testnet · Testnet AVAX only — no real funds are required.
       </div>
       {wallet.address && !wallet.isFuji ? (
@@ -48,14 +48,15 @@ export function Layout() {
         </div>
       ) : null}
       <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <NavLink to="/" className="flex min-w-0 items-center gap-2.5">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-white">
-              <Ticket className="h-4 w-4" />
-            </span>
-            <span className="font-display text-xl font-extrabold tracking-tight">CheckIn</span>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2 md:gap-3 md:py-3">
+          <NavLink to="/" className="shrink-0">
+            <BrandLogo
+              className="gap-1.5 sm:gap-2"
+              markClassName="h-6 w-6 sm:h-8 sm:w-8"
+              wordmarkClassName="font-display text-lg font-extrabold tracking-tight sm:text-xl md:text-2xl"
+            />
           </NavLink>
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
             {links.map((link) => (
               <NavLink
                 key={link.to}
@@ -71,55 +72,66 @@ export function Layout() {
                 {link.label}
               </NavLink>
             ))}
+            <NavLink
+              to="/checkin"
+              className={({ isActive }) =>
+                cx(
+                  "inline-flex items-center rounded-full px-3 py-2 text-sm font-medium transition",
+                  isActive ? "bg-surface text-ink shadow-card" : "text-muted hover:bg-surface-2 hover:text-ink",
+                )
+              }
+            >
+              Check In
+            </NavLink>
           </nav>
           <div className="flex items-center gap-2">
             <button
-              className="rounded-full border border-line bg-surface p-2 transition hover:bg-surface-2"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface transition hover:bg-surface-2 md:h-9 md:w-9"
               onClick={toggleTheme}
               type="button"
               aria-label="Toggle color theme"
             >
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-            <div className="hidden items-center gap-2 sm:flex">
+            <div className="hidden sm:block">
               <AccountMenu />
-              <WalletMenu />
             </div>
+            <WalletMenu />
             <button
-              className="rounded-full border border-line bg-surface p-2 lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface md:hidden"
               onClick={() => setOpen((value) => !value)}
               type="button"
               aria-label="Open menu"
               aria-expanded={open}
             >
-              {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
         {open ? (
-          <div className="border-t border-line px-4 py-3 lg:hidden">
-            <nav className="grid gap-1">
-              {links.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  className={({ isActive }) =>
-                    cx(
-                      "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium",
-                      isActive ? "bg-surface-2 text-ink" : "text-muted",
-                    )
-                  }
-                >
-                  <link.icon className="h-4 w-4" />
-                  {link.label}
-                </NavLink>
-              ))}
-            </nav>
-            <div className="mt-3 flex flex-col gap-3 border-t border-line pt-3 sm:hidden">
+          <nav className="grid gap-1 border-t border-line px-3 py-3 md:hidden" aria-label="Menu">
+            {links.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) =>
+                  cx("flex min-h-11 items-center gap-3 rounded-2xl px-3 text-base font-medium", isActive ? "bg-surface-2" : "")
+                }
+              >
+                <link.icon className="h-4 w-4" />
+                {link.label}
+              </NavLink>
+            ))}
+            <NavLink to="/create" className="flex min-h-11 items-center rounded-2xl px-3 text-base font-medium">
+              Create Event
+            </NavLink>
+            <NavLink to="/checkin" className="flex min-h-11 items-center rounded-2xl px-3 text-base font-medium">
+              Check In
+            </NavLink>
+            <div className="mt-2 border-t border-line pt-3 sm:hidden">
               <AccountMenu />
-              <WalletMenu />
             </div>
-          </div>
+          </nav>
         ) : null}
       </header>
       {!contractsConfigured ? (
@@ -129,24 +141,24 @@ export function Layout() {
           </Notice>
         </div>
       ) : null}
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+      <main className="mx-auto min-w-0 max-w-6xl px-4 pb-28 pt-6 md:py-8">
         <Outlet />
       </main>
-      <footer className="mt-16 border-t border-line">
+      <footer className="mt-16 border-t border-line pb-24 md:pb-0">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
           <div>
-            <p className="font-display text-xl font-bold">CheckIn</p>
+            <BrandLogo className="gap-2" markClassName="h-8 w-8" wordmarkClassName="font-display text-xl font-bold" />
             <p className="mt-2 max-w-xs text-sm leading-6 text-muted">Event tickets, attendance, and rewards on Avalanche Testnet.</p>
           </div>
           <div className="text-sm">
             <p className="font-semibold">Explore</p>
-            <div className="mt-3 grid gap-2 text-muted">
-              <NavLink className="hover:text-ink" to="/events">Events</NavLink>
-              <NavLink className="hover:text-ink" to="/create">Create Event</NavLink>
-              <NavLink className="hover:text-ink" to="/checkin">Check In</NavLink>
-              <NavLink className="hover:text-ink" to="/rewards">Rewards</NavLink>
-              <NavLink className="hover:text-ink" to="/login">Log in</NavLink>
-              <NavLink className="hover:text-ink" to="/signup">Sign up</NavLink>
+            <div className="mt-2 grid text-muted">
+              <NavLink className="flex min-h-11 items-center hover:text-ink md:min-h-0" to="/events">Events</NavLink>
+              <NavLink className="flex min-h-11 items-center hover:text-ink md:min-h-0" to="/create">Create Event</NavLink>
+              <NavLink className="flex min-h-11 items-center hover:text-ink md:min-h-0" to="/checkin">Check In</NavLink>
+              <NavLink className="flex min-h-11 items-center hover:text-ink md:min-h-0" to="/rewards">Rewards</NavLink>
+              <NavLink className="flex min-h-11 items-center hover:text-ink md:min-h-0" to="/login">Log in</NavLink>
+              <NavLink className="flex min-h-11 items-center hover:text-ink md:min-h-0" to="/register">Create account</NavLink>
             </div>
           </div>
           <div className="text-sm leading-6 text-muted">
@@ -156,6 +168,32 @@ export function Layout() {
           </div>
         </div>
       </footer>
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur md:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        aria-label="Primary"
+      >
+        <div className="grid grid-cols-4">
+          {links.map((link) => {
+            const Icon = link.icon;
+            return (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) =>
+                  cx(
+                    "flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-xs font-medium leading-tight",
+                    isActive ? "text-accent" : "text-muted",
+                  )
+                }
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+                {link.label}
+              </NavLink>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

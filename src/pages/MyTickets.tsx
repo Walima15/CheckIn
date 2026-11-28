@@ -69,7 +69,7 @@ export default function MyTickets() {
                 <Row label="Amount" value={`$${pass.amountUsd} USD`} />
                 <Row label="Venue" value={pass.venue || "—"} />
               </dl>
-              <Link className="mt-5 inline-block text-sm font-semibold" to={`/passes/${pass.code}`}>Open ticket</Link>
+              <Link className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold" to={`/passes/${pass.code}`}>Open ticket</Link>
             </Panel>
           ))}
         </div>
@@ -110,8 +110,8 @@ export default function MyTickets() {
                 <Row label="Check-in status" value={ticket.checkedIn ? "Checked in" : "Not checked in"} />
               </dl>
               <div className="mt-5 flex flex-wrap gap-3 text-sm font-semibold">
-                <Link to={`/tickets/${ticket.ticketId.toString()}`}>Open ticket</Link>
-                <a href={nftUrl(ticket.ticketId)} target="_blank" rel="noreferrer">View on Explorer</a>
+                <Link className="inline-flex min-h-11 items-center" to={`/tickets/${ticket.ticketId.toString()}`}>Open ticket</Link>
+                <a className="inline-flex min-h-11 items-center" href={nftUrl(ticket.ticketId)} target="_blank" rel="noreferrer">View on Explorer</a>
               </div>
             </Panel>
           );
@@ -123,9 +123,9 @@ export default function MyTickets() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-4">
+    <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
       <dt className="text-muted">{label}</dt>
-      <dd>{value}</dd>
+      <dd className="min-w-0 break-words sm:text-right">{value}</dd>
     </div>
   );
 }

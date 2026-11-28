@@ -9,7 +9,7 @@ const buttonVariants = {
 
 export function buttonClass(variant: keyof typeof buttonVariants = "primary", className?: string) {
   return cx(
-    "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition duration-200",
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition duration-200",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
     "disabled:cursor-not-allowed disabled:opacity-50",
     buttonVariants[variant],
@@ -44,7 +44,7 @@ export function Field({
 }
 
 export const inputClass =
-  "w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-ink outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/25";
+  "min-h-11 w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/25";
 
 export function PageTitle({ title }: { title: string }) {
   useEffect(() => {
@@ -68,7 +68,7 @@ export function PageHeader({
     <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div className="min-w-0">
         {eyebrow ? <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">{eyebrow}</p> : null}
-        <h1 className={cx("font-display text-3xl font-bold tracking-tight sm:text-4xl", eyebrow && "mt-2")}>{title}</h1>
+        <h1 className={cx("font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl", eyebrow && "mt-2")}>{title}</h1>
         {children ? <div className="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base">{children}</div> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
@@ -77,7 +77,7 @@ export function PageHeader({
 }
 
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx("rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6", className)}>{children}</section>;
+  return <section className={cx("rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-6", className)}>{children}</section>;
 }
 
 export function EmptyState({

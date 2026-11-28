@@ -143,7 +143,7 @@ export function CheckoutPanel({
           {!auth.account ? (
             <>
               {" "}
-              <Link className="font-semibold text-accent" to="/signup">Create an account</Link> or <Link className="font-semibold text-accent" to="/login">log in</Link> to get the ticket.
+              <Link className="font-semibold text-accent" to="/register">Create an account</Link> or <Link className="font-semibold text-accent" to="/login">log in</Link> to get the ticket.
             </>
           ) : null}
         </p>

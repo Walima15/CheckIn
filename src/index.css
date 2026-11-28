@@ -46,6 +46,8 @@ html {
 
 body {
   margin: 0;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
   background:
     radial-gradient(720px 280px at 0% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
     var(--bg);
@@ -60,6 +62,12 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+input,
+select,
+textarea {
+  font-size: 16px;
 }
 
 ::selection {

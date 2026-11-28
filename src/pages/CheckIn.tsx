@@ -153,12 +153,12 @@ export default function CheckIn() {
           }}
         >
           <input
-            className="w-full min-w-0 rounded-xl border border-line bg-bg px-3.5 py-2.5 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
+            className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-bg px-3.5 py-2.5 text-base outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
             value={manual}
             onChange={(event) => setManual(event.target.value)}
             placeholder="CHK-000123, CI- code, or scan a QR"
           />
-          <Button type="submit" variant="secondary">Verify ticket</Button>
+          <Button className="w-full sm:w-auto" type="submit" variant="secondary">Verify ticket</Button>
         </form>
         <p className="mt-3 text-xs text-muted">Camera access needs localhost or HTTPS. You can always type the ticket ID.</p>
       </Panel>

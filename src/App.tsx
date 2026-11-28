@@ -18,6 +18,7 @@ import SampleEvent from "@/pages/SampleEvent";
 import Organizer from "@/pages/Organizer";
 import OrganizerEvent from "@/pages/OrganizerEvent";
 import Rewards from "@/pages/Rewards";
+import SignUp from "@/pages/SignUp";
 import TicketDetails from "@/pages/TicketDetails";
 
 class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, { message: string }> {
@@ -50,7 +51,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="login" element={<LoginPage />} />
-              <Route path="signup" element={<SignupPage />} />
+              <Route path="register" element={<SignupPage />} />
               <Route path="events" element={<Events />} />
               <Route path="events/sample/:index" element={<SampleEvent />} />
               <Route path="events/:id" element={<EventDetails />} />
@@ -61,6 +62,7 @@ export default function App() {
               <Route path="passes/:code" element={<PassDetails />} />
               <Route path="checkin" element={<CheckIn />} />
               <Route path="rewards" element={<Rewards />} />
+              <Route path="signup" element={<SignUp />} />
               <Route path="organizer" element={<Organizer />} />
               <Route path="organizer/events/:id" element={<OrganizerEvent />} />
               <Route path="activity" element={<Activity />} />

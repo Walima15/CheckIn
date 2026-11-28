@@ -41,7 +41,7 @@ export function LoginPage() {
           <Button type="submit" disabled={busy}>{busy ? "Logging in…" : "Log in"}</Button>
         </form>
         <p className="mt-4 text-sm text-muted">
-          New here? <Link className="font-semibold text-accent" to="/signup">Create an account</Link>
+          New here? <Link className="font-semibold text-accent" to="/register">Create an account</Link>
         </p>
       </Panel>
     </div>

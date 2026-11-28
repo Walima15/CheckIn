@@ -67,7 +67,7 @@ export default function Organizer() {
     <div>
       <PageTitle title="Organizer Dashboard" />
       <TxBanner />
-      <PageHeader title="Organizer" action={<Link to="/create" className={buttonClass()}>Create Event</Link>}>
+      <PageHeader title="Organizer" action={<Link to="/create" className={buttonClass("primary", "w-full sm:w-auto")}>Create Event</Link>}>
         Create an event with your wallet to become its organizer.
       </PageHeader>
 
@@ -77,7 +77,7 @@ export default function Organizer() {
         </div>
       ) : (
         <>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
             <Stat label="Total events" value={events.length.toString()} />
             <Stat label="Tickets sold" value={sold.toString()} />
             <Stat label="Revenue" value={`${formatAvax(revenue)} AVAX`} />
@@ -138,7 +138,7 @@ export default function Organizer() {
             <h2 className="font-display text-xl font-bold">Display name</h2>
             <p className="mt-1 text-sm text-muted">Signs a message in Core Wallet. It does not cost AVAX and does not reveal your seed phrase.</p>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-              <input className="w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25" value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Your organizer name" />
+              <input className="min-h-11 w-full rounded-xl border border-line bg-bg px-3.5 py-2.5 text-base outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25" value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Your organizer name" />
               <Button onClick={saveName}>Save</Button>
             </div>
             {notice ? <p className="mt-3 text-sm text-good">{notice}</p> : null}

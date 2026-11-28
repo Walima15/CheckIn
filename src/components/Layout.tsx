@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Calendar, Gift, LayoutGrid, Menu, Moon, Sun, Ticket, X } from "lucide-react";
 import { contractsConfigured } from "@/config/network";
 import { useWallet } from "@/hooks/WalletContext";
+import { BrandLogo } from "@/components/BrandLogo";
 import { WalletMenu } from "@/components/WalletMenu";
 import { Button } from "@/components/ui";
 import { cx } from "@/utils/format";
@@ -48,8 +49,12 @@ export function Layout() {
       ) : null}
       <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2 md:gap-3 md:py-3">
-          <NavLink to="/" className="shrink-0 font-display text-xl font-extrabold tracking-tight sm:text-2xl">
-            CheckIn
+          <NavLink to="/" className="shrink-0">
+            <BrandLogo
+              className="gap-1.5 sm:gap-2"
+              markClassName="h-6 w-6 sm:h-8 sm:w-8"
+              wordmarkClassName="font-display text-lg font-extrabold tracking-tight sm:text-xl md:text-2xl"
+            />
           </NavLink>
           <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
             {links.map((link) => (
@@ -115,7 +120,11 @@ export function Layout() {
       <footer className="mt-16 border-t border-line pb-24 md:pb-0">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
           <div>
-            <p className="font-display text-xl font-bold">CheckIn</p>
+            <BrandLogo
+              className="gap-2"
+              markClassName="h-8 w-8"
+              wordmarkClassName="font-display text-xl font-bold"
+            />
             <p className="mt-2 text-sm text-muted">Blockchain-powered event ticketing and attendance verification built on Avalanche.</p>
           </div>
           <div className="text-sm">

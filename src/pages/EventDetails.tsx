@@ -4,7 +4,8 @@ import { addresses, addressUrl, contractsConfigured } from "@/config/network";
 import { EventCover } from "@/components/EventCover";
 import { TxBanner } from "@/components/TxBanner";
 import { CheckoutPanel } from "@/components/CheckoutPanel";
-import { PageTitle, Panel } from "@/components/ui";
+import { Button, PageTitle, Panel } from "@/components/ui";
+import { readGuestClaim } from "@/services/guestPass";
 import { useChainTick } from "@/hooks/useChainTick";
 import { useTx } from "@/hooks/TxContext";
 import { useWallet } from "@/hooks/WalletContext";
@@ -115,6 +116,21 @@ export default function EventDetails() {
             {event.demo ? <p className="mt-2 text-sm text-warn">This is a demo event published on testnet.</p> : null}
           </div>
           <div>
+            {event.priceWei === 0n && !soldOut ? (
+              <Panel className="mb-4">
+                <p className="text-sm text-muted">No wallet or AVAX</p>
+                <h2 className="mt-1 font-display text-2xl font-bold">Get a free ticket</h2>
+                <p className="mt-2 text-sm text-muted">
+                  Register on this phone. CheckIn creates a ticket key here and never asks for a seed phrase. The organizer checks you in at the door.
+                </p>
+                <Button
+                  className="mt-4 w-full"
+                  onClick={() => navigate(`/guest/${event.id.toString()}`)}
+                >
+                  {readGuestClaim(event.id.toString()) ? "Open my guest ticket" : "Get ticket without a wallet"}
+                </Button>
+              </Panel>
+            ) : null}
             <CheckoutPanel
               draft={{
                 eventKey: `chain:${event.id.toString()}`,

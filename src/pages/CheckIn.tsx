@@ -7,9 +7,22 @@ import { useTx } from "@/hooks/TxContext";
 import { useWallet } from "@/hooks/WalletContext";
 import { getSignedContracts, loadEvent, loadTicket, parseTicketQr } from "@/services/contracts";
 import { parseTxError } from "@/services/errors";
+import {
+  guestCheckInAvailable,
+  loadGuestTicketId,
+  parseGuestQr,
+  type GuestQrPayload,
+} from "@/services/guestPass";
 import { checkInPass, loadPass, type PassTicket } from "@/services/payments";
 import type { ChainEvent, TicketRecord } from "@/types";
 import { formatTicketCode, shortAddress } from "@/utils/format";
+
+type GuestScan = {
+  claim: GuestQrPayload;
+  event: ChainEvent;
+  ticket: TicketRecord | null;
+  supported: boolean;
+};
 
 export default function CheckIn() {
   const [params] = useSearchParams();
@@ -20,6 +33,7 @@ export default function CheckIn() {
   const [manual, setManual] = useState("");
   const [ticket, setTicket] = useState<TicketRecord | null>(null);
   const [pass, setPass] = useState<PassTicket | null>(null);
+  const [guest, setGuest] = useState<GuestScan | null>(null);
   const [scopedEvent, setScopedEvent] = useState<ChainEvent | null>(null);
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ hash: string; eventName: string } | null>(null);
@@ -68,7 +82,29 @@ export default function CheckIn() {
     setDone(null);
     setTicket(null);
     setPass(null);
+    setGuest(null);
     const parsed = parseTicketQr(raw);
+    if (parsed.guest) {
+      const guestParsed = parseGuestQr(raw);
+      if (guestParsed.error || !guestParsed.claim) {
+        setError(guestParsed.error || "Could not read that guest ticket.");
+        return;
+      }
+      try {
+        const event = await loadEvent(BigInt(guestParsed.claim.eventId));
+        if (eventFilter && event.id.toString() !== eventFilter) {
+          setError("This ticket is for a different event.");
+          return;
+        }
+        const supported = await guestCheckInAvailable();
+        const ticketId = supported ? await loadGuestTicketId(event.id, guestParsed.claim.attendee) : null;
+        const minted = ticketId ? await loadTicket(ticketId) : null;
+        setGuest({ claim: guestParsed.claim, event, ticket: minted, supported });
+      } catch (err) {
+        setError(parseTxError(err));
+      }
+      return;
+    }
     if (parsed.passCode) {
       try {
         setPass(await loadPass(parsed.passCode));
@@ -129,7 +165,56 @@ export default function CheckIn() {
     }
   }
 
+  async function confirmGuestCheckIn() {
+    if (!guest) return;
+    setError("");
+    try {
+      requireContracts();
+      if (!guest.supported) {
+        throw new Error("Wallet-free check-in needs the updated Fuji contracts. The current deployment cannot mint a ticket to a phone key.");
+      }
+      const session = await wallet.ensureFuji();
+      if (session.address.toLowerCase() !== guest.event.organizer.toLowerCase()) {
+        throw new Error("Only the event organizer can check this ticket in.");
+      }
+      if (guest.ticket?.checkedIn) throw new Error("This ticket has already been checked in.");
+      const { tickets } = await getSignedContracts(session.provider);
+      const args = [
+        BigInt(guest.claim.eventId),
+        guest.claim.attendee,
+        guest.claim.deadline,
+        guest.claim.signature,
+      ] as const;
+      openTx({
+        title: "Check in guest",
+        type: "Sponsor ticket, check-in, and Proof of Attendance",
+        amountAvax: "0",
+        to: addresses.tickets,
+        summary: [
+          { label: "Event", value: guest.event.name },
+          { label: "Attendee", value: shortAddress(guest.claim.attendee) },
+          { label: "Gas", value: "Paid by the organizer" },
+        ],
+        estimateGas: () => tickets.sponsorGuestCheckIn.estimateGas(...args),
+        send: async () => {
+          const gas = await tickets.sponsorGuestCheckIn.estimateGas(...args);
+          return tickets.sponsorGuestCheckIn(...args, { gasLimit: (gas * 12n) / 10n });
+        },
+        onSuccess: async (receipt) => {
+          setDone({ hash: receipt.hash, eventName: guest.event.name });
+          const ticketId = await loadGuestTicketId(guest.event.id, guest.claim.attendee);
+          const minted = ticketId ? await loadTicket(ticketId) : null;
+          setGuest({ ...guest, ticket: minted });
+        },
+      });
+    } catch (err) {
+      setError(parseTxError(err));
+    }
+  }
+
   const organizerOk = ticket && wallet.address?.toLowerCase() === ticket.event.organizer.toLowerCase();
+  const guestOrganizerOk = guest && wallet.address?.toLowerCase() === guest.event.organizer.toLowerCase();
+  const guestCheckedIn = Boolean(guest?.ticket?.checkedIn);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -156,11 +241,11 @@ export default function CheckIn() {
             className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-bg px-3.5 py-2.5 text-base outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
             value={manual}
             onChange={(event) => setManual(event.target.value)}
-            placeholder="CHK-000123, CI- code, or scan a QR"
+            placeholder="CHK-000123, CI- code, guest QR, or scan"
           />
           <Button className="w-full sm:w-auto" type="submit" variant="secondary">Verify ticket</Button>
         </form>
-        <p className="mt-3 text-xs text-muted">Camera access needs localhost or HTTPS. You can always type the ticket ID.</p>
+        <p className="mt-3 text-xs text-muted">Camera access needs localhost or HTTPS. You can always paste the QR contents or type the ticket ID.</p>
       </Panel>
 
       {error ? <p className="mt-4 text-sm text-accent">{error}</p> : null}
@@ -192,6 +277,34 @@ export default function CheckIn() {
           ) : (
             <p className="mt-4 font-semibold">ATTENDEE CHECKED IN</p>
           )}
+        </Panel>
+      ) : null}
+
+      {guest ? (
+        <Panel className="mt-4">
+          <dl className="grid gap-3 text-sm">
+            <Line label="Ticket" value={guest.ticket ? formatTicketCode(guest.ticket.ticketId) : "Guest ticket"} />
+            <Line label="Event" value={guest.event.name} />
+            <Line label="Phone key" value={shortAddress(guest.claim.attendee)} />
+            <div className="flex items-center justify-between">
+              <dt className="text-muted">Status</dt>
+              <StatusPill status={guestCheckedIn ? "CHECKED IN" : "VALID"} />
+            </div>
+          </dl>
+          <p className="mt-3 text-xs text-muted">
+            Wallet-free ticket. The signature matches this phone. Check-in mints the ticket to that key and records attendance on Avalanche. The organizer pays the testnet gas.
+          </p>
+          {!guest.supported ? (
+            <p className="mt-3 text-sm text-warn">
+              This Fuji deployment cannot sponsor wallet-free tickets yet. Redeploy the updated contracts before using this QR at the door.
+            </p>
+          ) : null}
+          {!guestCheckedIn && guestOrganizerOk && guest.supported ? (
+            <Button className="mt-5 w-full" onClick={confirmGuestCheckIn}>CHECK IN ATTENDEE</Button>
+          ) : null}
+          {!wallet.address ? <p className="mt-4 text-sm">Connect the organizer wallet to check this attendee in.</p> : null}
+          {wallet.address && !guestOrganizerOk ? <p className="mt-4 text-sm text-muted">The connected wallet is not the organizer for this event.</p> : null}
+          {guestCheckedIn && !done ? <p className="mt-4 font-semibold">ATTENDEE CHECKED IN</p> : null}
         </Panel>
       ) : null}
 

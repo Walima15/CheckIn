@@ -125,6 +125,54 @@ contract CheckInRewards is Ownable {
         _credit(proof.attendee, proof.eventId, ticketId, extraPoints, "Organizer-issued bonus");
     }
 
+    /// @notice Moves this ticket's points, history, and proof from one attendee address to another.
+    /// @dev Called only by the ticket contract when a device-key holder claims to a real wallet.
+    function migrateAttendee(address from, address to, uint256 ticketId) external onlyTickets {
+        if (from == address(0) || to == address(0)) revert ZeroAddress();
+        if (from == to) return;
+
+        uint256 moved = 0;
+        RewardRecord[] storage fromHistory = _history[from];
+        uint256 n = fromHistory.length;
+        uint256 write = 0;
+        for (uint256 i = 0; i < n; i++) {
+            RewardRecord memory record = fromHistory[i];
+            if (record.ticketId == ticketId) {
+                moved += record.points;
+                _history[to].push(record);
+            } else {
+                if (write != i) fromHistory[write] = record;
+                write += 1;
+            }
+        }
+        while (fromHistory.length > write) {
+            fromHistory.pop();
+        }
+
+        if (moved > 0) {
+            points[from] -= moved;
+            points[to] += moved;
+            if (points[to] >= 100) _unlock(to, "Explorer");
+            if (points[to] >= 250) _unlock(to, "Dedicated");
+        }
+
+        Proof storage proof = _proofs[ticketId];
+        if (proof.valid && proof.attendee == from) {
+            proof.attendee = to;
+            if (checkInCount[from] > 0) {
+                checkInCount[from] -= 1;
+            }
+            checkInCount[to] += 1;
+            _unlock(to, "First Check-in");
+            if (checkInCount[to] >= 3) _unlock(to, "Regular");
+            if (checkInCount[to] >= 5) _unlock(to, "Community");
+        }
+
+        if (moved > 0) {
+            _unlock(to, "First Ticket");
+        }
+    }
+
     function getProof(uint256 ticketId) external view returns (Proof memory) {
         return _proofs[ticketId];
     }

@@ -199,13 +199,11 @@ People who already use Core keep **Buy Ticket**. After a guest check-in, the att
 
 Card, PayPal, and mobile-money checkout is unchanged. Those test passes stay off-chain and are **not** counted in the on-chain attendance CSV, printable report, or sponsor report. Wallet-free guest check-ins **are** counted, because they become normal on-chain tickets.
 
-### Why the live Fuji contracts cannot do this
+### Why wallet-free check-in needed a new deploy
 
-The contracts currently in `src/config/deployed.json` mint a ticket only to `msg.sender` in `buyTicket`. The buyer must hold AVAX and sign the purchase. `checkIn` can record attendance only for a ticket that already exists. There is no sponsored mint, no EIP-712 claim, and no way to move points to another wallet.
+The previous Fuji contracts minted a ticket only to `msg.sender` in `buyTicket`. The buyer had to hold AVAX and sign the purchase. `checkIn` could record attendance only for a ticket that already existed. There was no sponsored mint, no EIP-712 claim, and no way to move points to another wallet.
 
-A buy-then-transfer workaround also fails: many events set `transfersAllowed` to false, purchase points would credit the organizer, and a disabled-transfer event could not put the ticket on the attendee. Wiring ownership on the live Events and Rewards contracts was already renounced, so the ticket contract cannot be swapped in place. All three contracts must be redeployed.
-
-Until that redeploy, guest registration still creates a QR on the phone, and the Check In page will say the live deployment cannot sponsor wallet-free tickets.
+A buy-then-transfer workaround also failed: many events set `transfersAllowed` to false, purchase points would credit the organizer, and a disabled-transfer event could not put the ticket on the attendee. Wiring ownership on those Events and Rewards contracts was already renounced, so the ticket contract could not be swapped in place. All three contracts were redeployed. The current addresses are in `src/config/deployed.json` and `DEPLOYMENT.md`.
 
 ### Security tradeoffs
 

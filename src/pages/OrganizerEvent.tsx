@@ -1,12 +1,14 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { Link, useParams } from "react-router-dom";
 import { addresses, requireContracts } from "@/config/network";
+import { AttendanceExport } from "@/components/AttendanceExport";
 import { PageTitle, Panel } from "@/components/ui";
 import { useChainTick } from "@/hooks/useChainTick";
 import { useTx } from "@/hooks/TxContext";
 import { useWallet } from "@/hooks/WalletContext";
 import { getSignedContracts, loadAttendees, loadEvent } from "@/services/contracts";
 import { parseTxError } from "@/services/errors";
+import { sameAddress } from "@/services/reports";
 import type { AttendeeRow, ChainEvent } from "@/types";
 import { formatDateTime, formatTicketCode, percent, shortAddress } from "@/utils/format";
 
@@ -19,18 +21,28 @@ export default function OrganizerEvent() {
   const [rows, setRows] = useState<AttendeeRow[]>([]);
   const [bonus, setBonus] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
+  const [exportError, setExportError] = useState("");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (!/^\d+$/.test(id)) return;
     let cancelled = false;
+    setReady(false);
+    setExportError("");
     Promise.all([loadEvent(BigInt(id)), loadAttendees(BigInt(id))])
       .then(([nextEvent, attendees]) => {
         if (cancelled) return;
         setEvent(nextEvent);
         setRows(attendees);
+        setError("");
+        setReady(true);
       })
       .catch((err) => {
-        if (!cancelled) setError(parseTxError(err));
+        if (!cancelled) {
+          setReady(false);
+          setRows([]);
+          setError(parseTxError(err));
+        }
       });
     return () => {
       cancelled = true;
@@ -73,7 +85,8 @@ export default function OrganizerEvent() {
   }
 
   if (!event) return <p className="text-sm text-muted">{error || "Loading attendees…"}</p>;
-  const denied = wallet.address && wallet.address.toLowerCase() !== event.organizer.toLowerCase();
+  const denied = Boolean(wallet.address && !sameAddress(wallet.address, event.organizer));
+  const isOrganizer = sameAddress(wallet.address, event.organizer);
 
   return (
     <div>
@@ -89,6 +102,10 @@ export default function OrganizerEvent() {
       </div>
       {denied ? <p className="mt-4 text-sm text-accent">Connect the organizer wallet to verify and reward attendees.</p> : null}
       {error ? <p className="mt-4 text-sm text-accent">{error}</p> : null}
+      {exportError ? <p className="mt-4 text-sm text-accent">{exportError}</p> : null}
+      {isOrganizer ? (
+        <AttendanceExport event={event} rows={rows} ready={ready && !error} error={error} onError={setExportError} />
+      ) : null}
       <div className="mt-6 grid gap-3 md:hidden">
         {rows.length === 0 ? <p className="text-sm text-muted">No tickets sold yet.</p> : null}
         {rows.map((row) => (

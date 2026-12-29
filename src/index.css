@@ -91,3 +91,45 @@ textarea {
   background-size: 56px 56px;
   mask-image: radial-gradient(circle at center, black, transparent 72%);
 }
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .dark,
+  .dark body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 12mm !important;
+  }
+
+  .print-report,
+  .print-report * {
+    color: #111 !important;
+    box-shadow: none !important;
+  }
+
+  .print-report .bg-surface,
+  .print-report .bg-bg,
+  .print-report .bg-surface-2,
+  .print-report article {
+    background: #fff !important;
+    border-color: #ccc !important;
+  }
+
+  .print-report .text-muted {
+    color: #444 !important;
+  }
+
+  .print-report a {
+    color: #111 !important;
+    text-decoration: underline;
+  }
+}

@@ -36,18 +36,18 @@ export function Layout() {
 
   return (
     <div className="min-h-screen">
-      <div className="bg-accent px-4 py-2.5 text-balance text-center text-sm font-medium leading-snug text-white [padding-top:max(0.625rem,env(safe-area-inset-top))]">
+      <div className="no-print bg-accent px-4 py-2.5 text-balance text-center text-sm font-medium leading-snug text-white [padding-top:max(0.625rem,env(safe-area-inset-top))]">
         Avalanche Testnet · Testnet AVAX only — no real funds are required.
       </div>
       {wallet.address && !wallet.isFuji ? (
-        <div className="flex flex-wrap items-center justify-center gap-3 bg-warn/15 px-4 py-2 text-sm">
+        <div className="no-print flex flex-wrap items-center justify-center gap-3 bg-warn/15 px-4 py-2 text-sm">
           <span>Please switch to Avalanche Testnet</span>
           <Button className="px-3 py-1.5" onClick={() => wallet.switchToFuji()}>
             Switch to Avalanche Testnet
           </Button>
         </div>
       ) : null}
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-md">
+      <header className="no-print sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2 md:gap-3 md:py-3">
           <NavLink to="/" className="shrink-0">
             <BrandLogo
@@ -135,7 +135,7 @@ export function Layout() {
         ) : null}
       </header>
       {!contractsConfigured ? (
-        <div className="mx-auto mt-4 max-w-6xl px-4">
+        <div className="no-print mx-auto mt-4 max-w-6xl px-4">
           <Notice>
             Contracts are not configured yet. You can explore the interface and sample events. Deploy to Avalanche Testnet before buying a ticket with AVAX.
           </Notice>
@@ -144,7 +144,7 @@ export function Layout() {
       <main className="mx-auto min-w-0 max-w-6xl px-4 pb-28 pt-6 md:py-8">
         <Outlet />
       </main>
-      <footer className="mt-16 border-t border-line pb-24 md:pb-0">
+      <footer className="no-print mt-16 border-t border-line pb-24 md:pb-0">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
           <div>
             <BrandLogo className="gap-2" markClassName="h-8 w-8" wordmarkClassName="font-display text-xl font-bold" />
@@ -169,7 +169,7 @@ export function Layout() {
         </div>
       </footer>
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur md:hidden"
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 backdrop-blur md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         aria-label="Primary"
       >

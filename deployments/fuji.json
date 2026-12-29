@@ -1,0 +1,9 @@
+{
+  "network": "fuji",
+  "chainId": 43113,
+  "events": "0xa73dB4E4A3609D94433969C12815d0ABA80027f0",
+  "tickets": "0xb90f9697e5B0eA8B341b7E41550CE8b905F245f3",
+  "rewards": "0x59db728BfAaEA06A92e7825F8c1A5EEc855F57AE",
+  "deployBlock": 63495672,
+  "deployer": "0x5dbc0C4E62706d1bBfAba7D67d4Bbf823c800B76"
+}

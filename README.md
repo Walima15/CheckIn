@@ -72,18 +72,18 @@ npm run contracts:abi
 
 1. Create a dedicated testnet wallet and put testnet AVAX in it (see the faucet section).
 2. Put that wallet's private key in `.env` as `PRIVATE_KEY`. This key is only for Hardhat. Never paste it into the CheckIn website.
-3. Deploy:
+3. Deploy with one command:
 
 ```bash
-npm run contracts:deploy
+npm run contracts:fuji
 ```
 
-This deploys `CheckInEvents`, `CheckInRewards`, and `CheckInTickets` to Fuji (chain ID 43113), links them, and renounces the one-time wiring owner. It writes:
+That checks the Fuji chain id and the deployer balance, then runs the same deploy as `npm run contracts:deploy`. It deploys `CheckInEvents`, `CheckInRewards`, and `CheckInTickets` to Fuji (chain ID 43113), links them, renounces the one-time wiring owner, and submits the source to the Fuji explorer (Routescan / Snowtrace). It writes:
 
 - `deployments/fuji.json`
 - `src/config/deployed.json`
 
-The second file is what the website reads. Restart the frontend after it changes.
+The second file is what the website reads. Restart the frontend after it changes. The live Fuji addresses and explorer links are in `DEPLOYMENT.md`.
 
 Optional demo events, owned by the deployer wallet:
 
@@ -118,7 +118,7 @@ If another wallet also injects `window.ethereum`, CheckIn prefers the provider t
 
 ## 7. Testnet faucet
 
-Request Fuji AVAX from [https://faucet.avax.network/](https://faucet.avax.network/). Core's testnet mode may also show a faucet. You need a small amount for gas, and a little more if a ticket has a price such as 0.01 AVAX.
+Request Fuji AVAX from the [Builder Hub faucet](https://build.avax.network/console/primary-network/faucet). [https://faucet.avax.network/](https://faucet.avax.network/) redirects there, and the page asks you to log in. Core's testnet mode may also show a faucet. You need a small amount for gas, and a little more if a ticket has a price such as 0.01 AVAX. `DEPLOYMENT.md` lists the other faucets that were tried for the deployer wallet.
 
 The deployer wallet needs enough AVAX to deploy all three contracts. A normal Core wallet needs enough for creating an event, buying a ticket, and checking in.
 
@@ -165,8 +165,9 @@ Use one Core wallet for a first pass, or two wallets if you want a separate orga
 9. The page should say check-in succeeded and that Proof of Attendance was issued.
 10. Open **Rewards** with the attendee wallet. You should see points, the attendance proof, and any unlocked badges.
 11. Trying to check the same ticket in again should fail in the contract.
+12. Open **Organizer → Attendees** with the organizer wallet. **Download CSV** saves ticket IDs, wallets, purchase times, check-in status, and check-in times. **Printable report** opens a page you can save as a PDF. **Sponsor report** keeps the totals and Fuji explorer links without listing attendee wallets.
 
-Points on a normal check-in are 10 for the purchase, 50 for check-in, 25 for participation, plus the organizer bonus set on the event. An extra bonus can be issued once from the attendee list. These points are not a cash token.
+Points on a normal check-in are 10 for the purchase, 50 for check-in, 25 for participation, plus the organizer bonus set on the event. An extra bonus can be issued once from the attendee list. These points are not a cash token. The organizer dashboard also shows events, check-ins, unique attendees, and repeat attendees across that wallet's events.
 
 ## 11. Common errors
 

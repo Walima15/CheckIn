@@ -1,10 +1,10 @@
 # Fuji deployment
 
-Status on 16 November 2026: the contracts are **not deployed**. The throwaway deployer below has a Fuji balance of 0 AVAX. Every public faucet that could be reached asked for a login, a wallet signature, a captcha tied to a connected wallet, or a mainnet balance.
+Deployed on 29 December 2026 to Avalanche Fuji C-Chain (chain id 43113).
 
-The private key is only in this environment's gitignored `.env`. It is not in git and it is not in this note.
+The deployer private key is only in this environment's gitignored `.env`. It is not in git and it is not in this note.
 
-## Deployer to fund
+## Deployer
 
 | | |
 | --- | --- |
@@ -13,55 +13,47 @@ The private key is only in this environment's gitignored `.env`. It is not in gi
 | Chain ID | 43113 |
 | RPC | `https://api.avax-test.network/ext/bc/C/rpc` |
 | Explorer | https://testnet.snowtrace.io/address/0x5dbc0C4E62706d1bBfAba7D67d4Bbf823c800B76 |
-
-Send **Fuji testnet AVAX** to that address. Do not send mainnet AVAX. A normal drip (0.5–2 AVAX) is enough to deploy and to publish a couple of demo events. At the time of writing, Fuji's base fee was 10 wei, so deploy gas itself is a small fraction of an AVAX.
+| Balance after deploy and smoke test | 0.49949277986991856 AVAX |
 
 ## Contracts
 
-`npm run contracts:fuji` writes these addresses into `deployments/fuji.json` and `src/config/deployed.json` after a funded deploy. Until then they are empty and the app stays on the sample-event UI.
+Deploy block: `63495672`. These addresses are also in `src/config/deployed.json` and `deployments/fuji.json`.
 
-| Contract | Address | Explorer |
-| --- | --- | --- |
-| CheckInEvents | not deployed | — |
-| CheckInRewards | not deployed | — |
-| CheckInTickets | not deployed | — |
+| Contract | Address | Explorer | Verification |
+| --- | --- | --- | --- |
+| CheckInEvents | `0xa73dB4E4A3609D94433969C12815d0ABA80027f0` | https://testnet.snowtrace.io/address/0xa73dB4E4A3609D94433969C12815d0ABA80027f0 | Verified on Snowtrace / Routescan |
+| CheckInRewards | `0x59db728BfAaEA06A92e7825F8c1A5EEc855F57AE` | https://testnet.snowtrace.io/address/0x59db728BfAaEA06A92e7825F8c1A5EEc855F57AE | Verified on Snowtrace / Routescan |
+| CheckInTickets | `0xb90f9697e5B0eA8B341b7E41550CE8b905F245f3` | https://testnet.snowtrace.io/address/0xb90f9697e5B0eA8B341b7E41550CE8b905F245f3 | Verified on Snowtrace / Routescan |
 
-CheckInTickets is constructed with the events address and the rewards address. The deploy script links both registries to the ticket contract, then renounces the one-time wiring owner.
+CheckInTickets was constructed with the events address and the rewards address. Both registries point at the ticket contract, and the one-time wiring owner was renounced (`owner()` is the zero address).
 
-## What blocked funding
+Sourcify was not used. The installed Hardhat verify plugin still calls Sourcify API v1, which has been removed.
 
-Tried on 16 November 2026, programmatically and in a browser:
+## Smoke test
 
-| Faucet | Result |
+The deployer created a free event, bought ticket `CHK-000001`, and checked it in.
+
+| Step | Transaction |
 | --- | --- |
-| [Builder Hub](https://build.avax.network/console/primary-network/faucet) `POST /api/evm-chain-faucet` | `401` `Authentication required`. The page says "Log in to Builder Hub". |
-| [faucet.avax.network](https://faucet.avax.network/) and the Core faucet | Redirect to the Builder Hub faucet above. |
-| [Chainlink Fuji](https://faucets.chain.link/fuji) `POST /api/faucet` | `Could not verify if you are human.` The page's Cloudflare check can be passed, and it then requires a connected wallet signature. The AVAX drip is 0.5. |
-| [QuickNode Fuji](https://faucet.quicknode.com/avalanche/fuji) | Asks for a connected wallet. The page showed "Low balance for this chain and network." Their docs also require a mainnet AVAX balance. |
-| [Community faucet](https://faucet-community.avax-test.network/) | HTTP 503 `no available server`. |
-| Triangle Platform | Service suspended. |
-| Google Cloud Web3 faucet | Avalanche Fuji is not in the network list. |
+| Create event | https://testnet.snowtrace.io/tx/0xb4ddca65b5a0536703ed5b1a6fd202c00c474bef2d7017a5aed31846f9741cb7 |
+| Buy ticket | https://testnet.snowtrace.io/tx/0x6cdedb5939992fcd5a3e25034a6f3a2c3dc144758e7adec8212e4621ca0324af |
+| Check in | https://testnet.snowtrace.io/tx/0xfab663a77187f401aa4b0b35fdd411974b45bcd62eb5e94d349a5a7fc7de722f |
 
-## What to do before the demo
+The ticket is checked in and the deployer has 90 points (10 purchase + 50 check-in + 25 participation + 5 event bonus).
 
-1. Fund `0x5dbc0C4E62706d1bBfAba7D67d4Bbf823c800B76` with Fuji testnet AVAX. The Builder Hub faucet works once you are logged in. Chainlink and QuickNode also work from a wallet you control; transfer a little of that Fuji AVAX to the deployer address.
-2. From this checkout, with the existing `.env` still in place, run:
+That smoke-test event is organized by the deployer. A reviewer checking in a new ticket needs to be the organizer of the event they created.
 
-```bash
-npm run contracts:fuji
-```
+## Demo
 
-That deploys all three contracts, updates the frontend config, and tries verification on Routescan (shown on Snowtrace) and Sourcify. Paste the printed addresses back into the table above.
+Use a Core wallet you control. Fund it with Fuji testnet AVAX, connect it, switch to Avalanche Testnet, and publish an event from **Events → Preview sample**. You are the organizer of events that wallet creates, so check-in works.
 
-3. Demo from a **Core wallet you control**, not from this deployer. Fund that wallet from the same faucet, connect it, switch to Avalanche Testnet, and publish an event with **Events → Preview sample**. You are the organizer of events that wallet creates, so check-in works. Seeded events (`npm run contracts:seed`) are owned by the deployer key, which is not in the repo, so do not use those for the live check-in.
+## Frontend
 
-## Frontend preview
-
-The site already targets Fuji (`src/config/network.ts`). Contract addresses come from `src/config/deployed.json`, with optional `VITE_CHECKIN_*` overrides.
+The site reads Fuji from `src/config/network.ts` and the addresses above from `src/config/deployed.json`. Optional `VITE_CHECKIN_*` variables override those addresses.
 
 ```bash
 npm run build
 npm run preview
 ```
 
-`npm run build` writes a static site to `dist/`. That folder can be published on Netlify or any static host (`npx netlify deploy --dir=dist` once the Netlify CLI is logged in). Display names and page-view counts need the local API (`npm run dev:all` or `npm run server`). Ticket purchase, check-in, and rewards talk to Fuji from the browser wallet and do not need that API.
+Display names and page-view counts need the local API (`npm run dev:all` or `npm run server`). Ticket purchase, check-in, and rewards talk to Fuji from the browser wallet.

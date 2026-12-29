@@ -78,12 +78,12 @@ npm run contracts:abi
 npm run contracts:fuji
 ```
 
-That checks the Fuji chain id and the deployer balance, then runs the same deploy as `npm run contracts:deploy`. It deploys `CheckInEvents`, `CheckInRewards`, and `CheckInTickets` to Fuji (chain ID 43113), links them, renounces the one-time wiring owner, and submits the source to the Fuji explorer (Routescan / Snowtrace) and Sourcify. It writes:
+That checks the Fuji chain id and the deployer balance, then runs the same deploy as `npm run contracts:deploy`. It deploys `CheckInEvents`, `CheckInRewards`, and `CheckInTickets` to Fuji (chain ID 43113), links them, renounces the one-time wiring owner, and submits the source to the Fuji explorer (Routescan / Snowtrace). It writes:
 
 - `deployments/fuji.json`
 - `src/config/deployed.json`
 
-The second file is what the website reads. Restart the frontend after it changes. The current Fuji deployer address, explorer links, and faucet blockers are in `DEPLOYMENT.md`.
+The second file is what the website reads. Restart the frontend after it changes. The live Fuji addresses and explorer links are in `DEPLOYMENT.md`.
 
 Optional demo events, owned by the deployer wallet:
 

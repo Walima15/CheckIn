@@ -2,34 +2,37 @@ import { ethers, network, run } from "hardhat";
 import * as fs from "fs";
 import * as path from "path";
 
+async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function verifyContract(address: string, constructorArguments: string[]) {
-  const attempts: { label: string; run: () => Promise<void> }[] = [
-    {
-      label: "Routescan / Snowtrace",
-      run: () =>
-        run("verify:etherscan", {
-          address,
-          constructorArgsParams: constructorArguments,
-          libraries: {},
-        }),
-    },
-    {
-      label: "Sourcify",
-      run: () => run("verify:sourcify", { address, libraries: {} }),
-    },
-  ];
-  for (const attempt of attempts) {
-    try {
-      await attempt.run();
-      console.log(`Verified ${address} on ${attempt.label}`);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      if (/already verified/i.test(message)) {
-        console.log(`Already verified ${address} on ${attempt.label}`);
-        continue;
-      }
-      console.error(`Could not verify ${address} on ${attempt.label}: ${message}`);
+  try {
+    await withTimeout(
+      run("verify:etherscan", {
+        address,
+        constructorArgsParams: constructorArguments,
+        libraries: {},
+      }),
+      120_000,
+      `Verification of ${address}`
+    );
+    console.log(`Verified ${address} on Routescan / Snowtrace`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/already verified/i.test(message)) {
+      console.log(`Already verified ${address} on Routescan / Snowtrace`);
+      return;
     }
+    console.error(`Could not verify ${address} on Routescan / Snowtrace: ${message}`);
   }
 }
 

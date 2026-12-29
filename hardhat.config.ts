@@ -43,7 +43,8 @@ const config: HardhatUserConfig = {
     ],
   },
   sourcify: {
-    enabled: true,
+    // The installed hardhat-verify plugin still calls Sourcify API v1, which was removed.
+    enabled: false,
   },
 };
 

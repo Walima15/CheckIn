@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChainEventCard, EventCard } from "@/components/EventCard";
-import { inputClass, PageTitle } from "@/components/ui";
+import { CardSkeleton, inputClass, Notice, PageHeader, PageTitle } from "@/components/ui";
 import { demoEvents, demoWindow } from "@/data/demoEvents";
 import { useChainTick } from "@/hooks/useChainTick";
 import { loadEvents } from "@/services/contracts";
@@ -53,23 +53,26 @@ export default function Events() {
   return (
     <div>
       <PageTitle title="Events" />
-      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="font-display text-4xl font-bold">Events</h1>
-          <p className="mt-2 text-muted">Discover events and buy a ticket with testnet AVAX.</p>
-        </div>
-      </div>
+      <PageHeader title="Events">
+        Discover events and pay with AVAX, card, Apple Pay, Google Pay, PayPal, or mobile money.
+      </PageHeader>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row">
         <input className={inputClass} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search events, cities, venues" />
-        <select className={inputClass} value={category} onChange={(event) => setCategory(event.target.value)}>
+        <select className={`${inputClass} sm:max-w-[220px]`} value={category} onChange={(event) => setCategory(event.target.value)}>
           <option>All</option>
           {CATEGORIES.map((item) => (
             <option key={item}>{item}</option>
           ))}
         </select>
       </div>
-      {error ? <p className="mb-4 text-sm text-accent">{error}</p> : null}
-      {events === null ? <p className="text-sm text-muted">Loading events from Avalanche Testnet…</p> : null}
+      {error ? <Notice tone="danger">{error}</Notice> : null}
+      {events === null ? (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <CardSkeleton />
+          <CardSkeleton />
+          <CardSkeleton />
+        </div>
+      ) : null}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {filtered.map((event) => (
           <ChainEventCard
@@ -79,12 +82,18 @@ export default function Events() {
           />
         ))}
       </div>
-      {events && filtered.length === 0 ? <p className="mt-6 text-sm text-muted">No on-chain events match that search.</p> : null}
+      {events && filtered.length === 0 ? (
+        <p className="mt-6 text-sm text-muted">
+          {query.trim() || category !== "All"
+            ? "No on-chain events match that search."
+            : "No events have been published on Avalanche Testnet yet."}
+        </p>
+      ) : null}
 
       {samples.length > 0 ? (
         <section className="mt-12">
           <h2 className="font-display text-2xl font-bold">Sample events</h2>
-          <p className="mt-2 text-sm text-muted">These are demo listings for the interface. They are not purchasable until an organizer publishes them on Avalanche Testnet.</p>
+          <p className="mt-2 text-sm text-muted">Buy these with a card, PayPal, or mobile money now. AVAX checkout is available after an organizer publishes the event on Avalanche Testnet.</p>
           <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {samples.map(({ event, index }) => {
               const window = demoWindow(event);
@@ -100,9 +109,9 @@ export default function Events() {
                   price={event.priceAvax}
                   remaining={String(event.maxSupply)}
                   category={event.category}
-                  href={`/create?sample=${index}`}
+                  href={`/events/sample/${index}`}
                   badge="Sample"
-                  action="Preview sample"
+                  action="Buy Ticket"
                 />
               );
             })}

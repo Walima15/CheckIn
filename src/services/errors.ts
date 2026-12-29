@@ -22,6 +22,11 @@ const friendly: Record<string, string> = {
   InvalidBonus: "Extra bonus points must be between 1 and 100.",
   NotTickets: "That action is restricted to the ticket contract.",
   AlreadyRecorded: "Attendance was already recorded for this ticket.",
+  GuestPaidEvent: "Wallet-free check-in is only available for free events.",
+  ClaimExpired: "This guest ticket has expired.",
+  InvalidSignature: "This guest ticket signature is not valid.",
+  InvalidClaim: "This ticket cannot be claimed.",
+  ZeroAddress: "Enter a valid wallet address.",
 };
 
 function errorData(err: unknown) {

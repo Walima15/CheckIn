@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/AuthContext";
 import { useChainTick } from "@/hooks/useChainTick";
 import { useWallet } from "@/hooks/WalletContext";
 import { loadOwnedTickets } from "@/services/contracts";
+import { readGuestClaims, type GuestClaimRecord } from "@/services/guestPass";
 import { loadMyPasses, type PassTicket } from "@/services/payments";
 import { parseTxError } from "@/services/errors";
 import type { TicketRecord } from "@/types";
@@ -18,6 +19,7 @@ export default function MyTickets() {
   const tick = useChainTick();
   const [tickets, setTickets] = useState<TicketRecord[]>([]);
   const [passes, setPasses] = useState<PassTicket[]>([]);
+  const [guestClaims, setGuestClaims] = useState<GuestClaimRecord[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -48,11 +50,35 @@ export default function MyTickets() {
     loadMyPasses().then(setPasses).catch(() => setPasses([]));
   }, [auth.account]);
 
+  useEffect(() => {
+    setGuestClaims(readGuestClaims());
+  }, [tick]);
+
   return (
     <div>
       <PageTitle title="My Tickets" />
       <TxBanner />
-      <PageHeader title="My Tickets">AVAX tickets stay with your wallet. Card and mobile-money tickets stay with your CheckIn account.</PageHeader>
+      <PageHeader title="My Tickets">AVAX tickets stay with your wallet. Guest tickets stay on this phone. Card and mobile-money tickets stay with your CheckIn account.</PageHeader>
+      {guestClaims.length > 0 ? (
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {guestClaims.map((claim) => (
+            <Panel key={claim.eventId}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-muted">Guest ticket</p>
+                  <h2 className="mt-1 font-display text-2xl font-bold">{claim.eventName}</h2>
+                </div>
+                <StatusPill status="VALID" />
+              </div>
+              <dl className="mt-4 grid gap-2 text-sm">
+                <Row label="Held on this phone" value={shortAddress(claim.attendee)} />
+                <Row label="Venue" value={claim.venue || "—"} />
+              </dl>
+              <Link className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold" to={`/guest/${claim.eventId}`}>Open ticket</Link>
+            </Panel>
+          ))}
+        </div>
+      ) : null}
       {passes.length > 0 ? (
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {passes.map((pass) => (
@@ -74,18 +100,18 @@ export default function MyTickets() {
           ))}
         </div>
       ) : null}
-      {!wallet.address && passes.length === 0 ? (
+      {!wallet.address && passes.length === 0 && guestClaims.length === 0 ? (
         <div className="mt-6">
           <EmptyState
             title="No tickets yet"
-            body="Connect Core Wallet for AVAX tickets, or log in to see tickets bought with a card or mobile money."
+            body="Get a free guest ticket on this phone, connect Core Wallet for AVAX tickets, or log in to see tickets bought with a card or mobile money."
             action={<Button onClick={() => wallet.connect().catch((err) => setError(err.message))}>Connect Wallet</Button>}
           />
         </div>
       ) : null}
       {error ? <p className="mt-4 text-sm text-accent">{error}</p> : null}
       {loading ? <p className="mt-4 text-sm text-muted">Loading tickets…</p> : null}
-      {wallet.address && !loading && tickets.length === 0 && passes.length === 0 ? (
+      {wallet.address && !loading && tickets.length === 0 && passes.length === 0 && guestClaims.length === 0 ? (
         <div className="mt-6">
           <EmptyState title="No tickets yet" body="Buy a ticket from the events marketplace. It will show up here after the transaction confirms." action={<Link to="/events" className="font-semibold text-accent">Explore Events</Link>} />
         </div>

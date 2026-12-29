@@ -1,5 +1,23 @@
 # Fuji deployment
 
+## Current live addresses (keep these)
+
+These are the contracts verified on Fuji and wired into the live site. Wallet purchase and organizer check-in still use them. They cannot mint a ticket to a phone that has no wallet or AVAX.
+
+| Contract | Address |
+| --- | --- |
+| CheckInEvents | `0xa73dB4E4A3609D94433969C12815d0ABA80027f0` |
+| CheckInTickets | `0xb90f9697e5B0eA8B341b7E41550CE8b905F245f3` |
+| CheckInRewards | `0x59db728BfAaEA06A92e7825F8c1A5EEc855F57AE` |
+
+Deploy block: `63495672`. Deployer: `0x5dbc0C4E62706d1bBfAba7D67d4Bbf823c800B76`.
+
+Wallet-free check-in needs a **new deploy of all three contracts**. Events and Rewards already point at the live ticket contract, and wiring ownership was renounced, so the ticket contract cannot be upgraded in place. This environment does not have the deployer key, so the new contracts were not deployed and `src/config/deployed.json` still points at the live addresses above.
+
+To enable wallet-free check-in later: put the deployer `PRIVATE_KEY` in `.env`, run `npm run contracts:deploy`, verify the new addresses, update `src/config/deployed.json`, and keep the table above as the previous deployment.
+
+## Original deploy notes
+
 Deployed on 29 December 2026 to Avalanche Fuji C-Chain (chain id 43113).
 
 The deployer private key is only in this environment's gitignored `.env`. It is not in git and it is not in this note.

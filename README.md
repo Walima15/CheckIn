@@ -4,7 +4,7 @@ CheckIn is a testnet MVP for event tickets, QR check-in, proof of attendance, an
 
 **Avalanche Testnet. Testnet AVAX only — no real funds are required.**
 
-The app never asks for a seed phrase or private key. Wallet actions open Core Wallet (or another injected EVM wallet) so you can approve or reject them yourself.
+The app never asks for a seed phrase. Wallet actions open Core Wallet (or another injected EVM wallet) so you can approve or reject them yourself. A newcomer can also get a free ticket with no wallet: the phone creates a device key, and the organizer pays the check-in gas.
 
 ## Project structure
 
@@ -186,8 +186,44 @@ Points on a normal check-in are 10 for the purchase, 50 for check-in, 25 for par
 | Missing PRIVATE_KEY | Add a testnet key to `.env` before `contracts:deploy`. |
 | RPC or history errors | Wait and retry. Public Fuji RPCs rate-limit large log queries. `VITE_DEPLOY_BLOCK` is set automatically in `deployed.json`. |
 
+## Wallet-free tickets
+
+Most newcomers at a Lusaka meetup do not have Core Wallet or AVAX. For a **free** event they can:
+
+1. Open the event on a phone and tap **Get ticket without a wallet**.
+2. Keep the QR on that phone. CheckIn stores a device key in the phone browser only.
+3. At the door, the organizer scans the QR and confirms **CHECK IN ATTENDEE**.
+4. The organizer wallet pays the Fuji gas. The contract mints the ticket to the phone key, checks it in, and writes Proof of Attendance.
+
+People who already use Core keep **Buy Ticket**. After a guest check-in, the attendee can connect Core and tap **Move ticket to wallet** so the ticket and points follow them.
+
+Card, PayPal, and mobile-money checkout is unchanged. Those test passes stay off-chain and are **not** counted in the on-chain attendance CSV, printable report, or sponsor report. Wallet-free guest check-ins **are** counted, because they become normal on-chain tickets.
+
+### Why the live Fuji contracts cannot do this
+
+The contracts currently in `src/config/deployed.json` mint a ticket only to `msg.sender` in `buyTicket`. The buyer must hold AVAX and sign the purchase. `checkIn` can record attendance only for a ticket that already exists. There is no sponsored mint, no EIP-712 claim, and no way to move points to another wallet.
+
+A buy-then-transfer workaround also fails: many events set `transfersAllowed` to false, purchase points would credit the organizer, and a disabled-transfer event could not put the ticket on the attendee. Wiring ownership on the live Events and Rewards contracts was already renounced, so the ticket contract cannot be swapped in place. All three contracts must be redeployed.
+
+Until that redeploy, guest registration still creates a QR on the phone, and the Check In page will say the live deployment cannot sponsor wallet-free tickets.
+
+### Security tradeoffs
+
+- The device private key lives only in that phone's `localStorage`. CheckIn never uploads it. XSS or someone using the unlocked phone can copy the key. Clearing site data loses the ticket unless it was already claimed to Core.
+- The QR is an EIP-712 signature, not the private key. A photo of the QR can be shown at the door, same as today's ticket QR. The contract rejects a second check-in.
+- Supply is consumed only when the organizer scans. Unused guest QRs cannot drain the event. One phone key can take one guest ticket per event. A person can still make another browser profile; door staff are the remaining check.
+- The organizer is trusted to scan a real person, same as today. Only the organizer wallet can sponsor the mint.
+
+### Demo at a meetup
+
+1. Organizer creates a **free** event from their Core wallet.
+2. A newcomer opens the event on a phone, taps **Get ticket without a wallet**, and shows the QR. No Core install, no faucet, no seed phrase.
+3. Organizer opens **Check In**, scans, confirms. One Fuji transaction. Show the explorer link.
+4. Export the attendance CSV or open the sponsor report. The guest appears once, checked in.
+5. Optional: newcomer installs Core, funds a little Fuji AVAX, and moves the ticket.
+
 ## What each contract does
 
 - `CheckInEvents.sol` stores the event, price, supply, sales, and organizer.
-- `CheckInTickets.sol` mints ERC-721 tickets, takes testnet AVAX, blocks a second check-in, and blocks transfers after check-in or when the event disallows them.
-- `CheckInRewards.sol` stores proof of attendance, points, and achievement flags. Only the ticket contract can write them.
+- `CheckInTickets.sol` mints ERC-721 tickets, takes testnet AVAX, blocks a second check-in, and blocks transfers after check-in or when the event disallows them. Updated contracts can also sponsor a free guest ticket from an EIP-712 phone signature and let that holder claim to a real wallet.
+- `CheckInRewards.sol` stores proof of attendance, points, and achievement flags. Only the ticket contract can write them. Updated contracts can move one ticket's points when the holder claims to a wallet.

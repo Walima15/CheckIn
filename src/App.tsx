@@ -11,6 +11,7 @@ import CreateEvent from "@/pages/CreateEvent";
 import EditEvent from "@/pages/EditEvent";
 import EventDetails from "@/pages/EventDetails";
 import Events from "@/pages/Events";
+import GuestTicket from "@/pages/GuestTicket";
 import Home from "@/pages/Home";
 import MyTickets from "@/pages/MyTickets";
 import PassDetails from "@/pages/PassDetails";
@@ -60,6 +61,7 @@ export default function App() {
               <Route path="create" element={<CreateEvent />} />
               <Route path="tickets" element={<MyTickets />} />
               <Route path="tickets/:id" element={<TicketDetails />} />
+              <Route path="guest/:eventId" element={<GuestTicket />} />
               <Route path="passes/:code" element={<PassDetails />} />
               <Route path="checkin" element={<CheckIn />} />
               <Route path="rewards" element={<Rewards />} />

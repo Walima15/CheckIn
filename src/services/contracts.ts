@@ -316,16 +316,61 @@ export function ticketQrValue(ticketId: bigint) {
   });
 }
 
-export function parseTicketQr(raw: string): { ticketId?: bigint; passCode?: string; error?: string } {
+export function parseTicketQr(raw: string): {
+  ticketId?: bigint;
+  passCode?: string;
+  guest?: {
+    eventId: string;
+    attendee: string;
+    deadline: number;
+    signature: string;
+    tickets: string;
+  };
+  error?: string;
+} {
   const trimmed = raw.trim();
   if (!trimmed) return { error: "Enter a ticket ID or scan a QR code." };
   if (/^CI-[A-Z2-9]{8}$/i.test(trimmed)) return { passCode: trimmed.toUpperCase() };
+  if (trimmed.startsWith("CG1|")) {
+    const parts = trimmed.split("|");
+    if (parts.length !== 7) return { error: "This guest ticket is incomplete." };
+    return {
+      guest: {
+        eventId: parts[3],
+        attendee: parts[4],
+        deadline: Number(parts[5]),
+        signature: parts[6],
+        tickets: parts[2],
+      },
+    };
+  }
 
   if (trimmed.startsWith("{")) {
     try {
-      const data = JSON.parse(trimmed) as { kind?: string; code?: string; chainId?: number; tickets?: string; ticketId?: string };
+      const data = JSON.parse(trimmed) as {
+        kind?: string;
+        code?: string;
+        chainId?: number;
+        tickets?: string;
+        ticketId?: string;
+        eventId?: string;
+        attendee?: string;
+        deadline?: number;
+        signature?: string;
+      };
       if (data.kind === "pass" && data.code && /^CI-[A-Z2-9]{8}$/i.test(data.code)) {
         return { passCode: data.code.toUpperCase() };
+      }
+      if (data.kind === "guest") {
+        return {
+          guest: {
+            eventId: String(data.eventId || ""),
+            attendee: String(data.attendee || ""),
+            deadline: Number(data.deadline || 0),
+            signature: String(data.signature || ""),
+            tickets: String(data.tickets || ""),
+          },
+        };
       }
       if (data.chainId !== 43113) return { error: "This QR code is not for Avalanche Testnet." };
       if (!data.tickets || data.tickets.toLowerCase() !== addresses.tickets.toLowerCase()) {

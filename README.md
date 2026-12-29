@@ -165,8 +165,9 @@ Use one Core wallet for a first pass, or two wallets if you want a separate orga
 9. The page should say check-in succeeded and that Proof of Attendance was issued.
 10. Open **Rewards** with the attendee wallet. You should see points, the attendance proof, and any unlocked badges.
 11. Trying to check the same ticket in again should fail in the contract.
+12. Open **Organizer → Attendees** with the organizer wallet. **Download CSV** saves ticket IDs, wallets, purchase times, check-in status, and check-in times. **Printable report** opens a page you can save as a PDF. **Sponsor report** keeps the totals and Fuji explorer links without listing attendee wallets.
 
-Points on a normal check-in are 10 for the purchase, 50 for check-in, 25 for participation, plus the organizer bonus set on the event. An extra bonus can be issued once from the attendee list. These points are not a cash token.
+Points on a normal check-in are 10 for the purchase, 50 for check-in, 25 for participation, plus the organizer bonus set on the event. An extra bonus can be issued once from the attendee list. These points are not a cash token. The organizer dashboard also shows events, check-ins, unique attendees, and repeat attendees across that wallet's events.
 
 ## 11. Common errors
 

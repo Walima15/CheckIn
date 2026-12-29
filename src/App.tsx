@@ -17,6 +17,7 @@ import PassDetails from "@/pages/PassDetails";
 import SampleEvent from "@/pages/SampleEvent";
 import Organizer from "@/pages/Organizer";
 import OrganizerEvent from "@/pages/OrganizerEvent";
+import OrganizerReport from "@/pages/OrganizerReport";
 import Rewards from "@/pages/Rewards";
 import SignUp from "@/pages/SignUp";
 import TicketDetails from "@/pages/TicketDetails";
@@ -65,6 +66,7 @@ export default function App() {
               <Route path="signup" element={<SignUp />} />
               <Route path="organizer" element={<Organizer />} />
               <Route path="organizer/events/:id" element={<OrganizerEvent />} />
+              <Route path="organizer/events/:id/report" element={<OrganizerReport />} />
               <Route path="activity" element={<Activity />} />
               <Route path="*" element={<p className="text-sm">That page does not exist.</p>} />
             </Route>

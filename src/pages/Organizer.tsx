@@ -5,9 +5,10 @@ import { TxBanner } from "@/components/TxBanner";
 import { Button, EmptyState, PageHeader, PageTitle, Panel, buttonClass } from "@/components/ui";
 import { useChainTick } from "@/hooks/useChainTick";
 import { useWallet } from "@/hooks/WalletContext";
-import { loadEvents, loadOrganizerFeed } from "@/services/contracts";
+import { loadEvents, loadOrganizerAttendance, loadOrganizerFeed } from "@/services/contracts";
 import { parseTxError } from "@/services/errors";
 import { loadViews, profileMessage, saveProfile } from "@/services/metadata";
+import { summarizeOrganizerUsage, type OrganizerUsage } from "@/services/reports";
 import type { ActivityItem, ChainEvent } from "@/types";
 import { formatAvax, percent, shortAddress } from "@/utils/format";
 
@@ -20,9 +21,15 @@ export default function Organizer() {
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [usage, setUsage] = useState<OrganizerUsage | null>(null);
+  const [usageError, setUsageError] = useState("");
+  const [usageReady, setUsageReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    setUsageReady(false);
+    setUsage(null);
+    setUsageError("");
     loadEvents()
       .then(async (list) => {
         if (cancelled) return;
@@ -32,13 +39,31 @@ export default function Organizer() {
         setEvents(mine);
         if (mine.length > 0) {
           setFeed(await loadOrganizerFeed(mine.map((event) => event.id)).catch(() => []));
+          try {
+            const attendance = await loadOrganizerAttendance(mine.map((event) => event.id));
+            if (cancelled) return;
+            setUsage(summarizeOrganizerUsage(mine, attendance));
+            setUsageError("");
+          } catch (err) {
+            if (cancelled) return;
+            setUsage(null);
+            setUsageError(parseTxError(err) || "Could not load attendance usage.");
+          }
         } else {
           setFeed([]);
+          setUsage({ events: 0, checkIns: 0, uniqueAttendees: 0, repeatAttendees: 0 });
+          setUsageError("");
         }
+        setUsageReady(true);
         setViews(await loadViews());
       })
       .catch((err) => {
-        if (!cancelled) setError(parseTxError(err));
+        if (!cancelled) {
+          setError(parseTxError(err));
+          setUsage(null);
+          setUsageError("Could not load attendance usage.");
+          setUsageReady(true);
+        }
       });
     return () => {
       cancelled = true;
@@ -84,6 +109,21 @@ export default function Organizer() {
             <Stat label="Attendees" value={sold.toString()} />
             <Stat label="Check-in rate" value={percent(checked, sold)} />
           </div>
+          <h2 className="mt-10 font-display text-2xl font-bold">Attendance usage</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Unique attendees are wallets that checked in to at least one of your events. Repeat attendees checked in to more than one of your events.
+          </p>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <Stat label="Events" value={usageValue(usageReady, usage?.events)} />
+            <Stat label="Check-ins" value={usageValue(usageReady, usage?.checkIns)} />
+            <Stat label="Unique attendees" value={usageValue(usageReady, usage?.uniqueAttendees)} />
+            <Stat label="Repeat attendees" value={usageValue(usageReady, usage?.repeatAttendees)} />
+          </div>
+          {usageError ? (
+            <p className="mt-4 text-sm text-accent">
+              {usageError} Unique and repeat attendee counts are unavailable until attendance data loads.
+            </p>
+          ) : null}
           {error ? <p className="mt-4 text-sm text-accent">{error}</p> : null}
 
           <h2 className="mt-10 font-display text-2xl font-bold">Your events</h2>
@@ -98,10 +138,11 @@ export default function Organizer() {
                       <h3 className="font-display text-2xl font-bold">{event.name}</h3>
                       <p className="text-sm text-muted">{event.demo ? "Demo event · " : ""}{event.location}</p>
                     </div>
-                    <div className="flex gap-3 text-sm font-semibold">
-                      <Link to={`/organizer/events/${event.id.toString()}`}>Attendees</Link>
-                      <Link to={`/checkin?event=${event.id.toString()}`}>Scan</Link>
-                      <Link to={`/events/${event.id.toString()}/edit`}>Edit</Link>
+                    <div className="flex flex-wrap gap-3 text-sm font-semibold">
+                      <Link className="inline-flex min-h-11 items-center" to={`/organizer/events/${event.id.toString()}`}>Attendees</Link>
+                      <Link className="inline-flex min-h-11 items-center" to={`/organizer/events/${event.id.toString()}/report`}>Report</Link>
+                      <Link className="inline-flex min-h-11 items-center" to={`/checkin?event=${event.id.toString()}`}>Scan</Link>
+                      <Link className="inline-flex min-h-11 items-center" to={`/events/${event.id.toString()}/edit`}>Edit</Link>
                     </div>
                   </div>
                   <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
@@ -147,6 +188,11 @@ export default function Organizer() {
       )}
     </div>
   );
+}
+
+function usageValue(ready: boolean, value: number | undefined) {
+  if (!ready || value === undefined) return "—";
+  return String(value);
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

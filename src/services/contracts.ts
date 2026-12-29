@@ -98,23 +98,38 @@ export async function loadOwnedTickets(owner: string) {
   return tickets.sort((a, b) => (a.ticketId < b.ticketId ? 1 : -1));
 }
 
-export async function loadAttendees(eventId: bigint): Promise<AttendeeRow[]> {
+export async function loadEventAttendance(eventId: bigint): Promise<AttendeeRow[]> {
   const result = await ticketsContract().getEventAttendees(eventId);
-  const rewards = rewardsContract();
-  const rows: AttendeeRow[] = [];
   const ids = result.ids as bigint[];
-  for (let i = 0; i < ids.length; i++) {
-    const ticketId = BigInt(ids[i]);
-    rows.push({
-      ticketId,
-      owner: String(result.owners[i]),
-      purchasedAt: BigInt(result.purchasedAt[i]),
-      checkedIn: Boolean(result.checkedIn[i]),
-      checkedInAt: BigInt(result.checkedInAt[i]),
-      bonusClaimed: Boolean(await rewards.bonusClaimed(ticketId)),
+  return ids.map((id, i) => ({
+    ticketId: BigInt(id),
+    owner: String(result.owners[i]),
+    purchasedAt: BigInt(result.purchasedAt[i]),
+    checkedIn: Boolean(result.checkedIn[i]),
+    checkedInAt: BigInt(result.checkedInAt[i]),
+    bonusClaimed: false,
+  }));
+}
+
+export async function loadAttendees(eventId: bigint): Promise<AttendeeRow[]> {
+  const rows = await loadEventAttendance(eventId);
+  const rewards = rewardsContract();
+  const withBonus: AttendeeRow[] = [];
+  for (const row of rows) {
+    withBonus.push({
+      ...row,
+      bonusClaimed: Boolean(await rewards.bonusClaimed(row.ticketId)),
     });
   }
-  return rows;
+  return withBonus;
+}
+
+export async function loadOrganizerAttendance(eventIds: bigint[]) {
+  const attendance = new Map<string, AttendeeRow[]>();
+  for (const eventId of eventIds) {
+    attendance.set(eventId.toString(), await loadEventAttendance(eventId));
+  }
+  return attendance;
 }
 
 export async function loadRewardSummary(account: string) {
